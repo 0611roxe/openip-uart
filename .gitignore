@@ -1,0 +1,7 @@
+build/
+out/
+.local/
+.baseline_snapshot/
+__pycache__/
+*.pyc
+.venv/
