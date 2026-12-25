@@ -63,8 +63,8 @@ def specialize(kit, c):
         locks.append('prefix_locked')
         reads.append((40,'prefix_byte'))
         armed = 'prefix_armed'
-        s = edit(s, 'tx_fmt,put,wd,tick', 'tx_fmt,enqueue,enqueue_byte,tick')
-        s = edit(s, 'test_head,nine,marked,sir', 'test_head,nine,enqueue_mark,sir')
+        s = edit(s, 'send_byte = put;', 'send_byte = enqueue;')
+        s = edit(s, 'send_word = {marked,wd}', 'send_word = {enqueue_mark,enqueue_byte}')
         s = edit(s, 'if (put || !ier', 'if (enqueue || !ier')
     if c['fast_wake']:
         s = shared_input(kit, s)

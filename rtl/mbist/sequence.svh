@@ -9,8 +9,8 @@
     wire [31:0] leaf_data [0:BANKS-1];
     for(genvar i=0;i<BANKS/2;i++)begin: monitor_banks
         `define WATCH(I,P) assign leaf_command[I]={P.en,P.we,P.addr}; assign leaf_data[I]=P.din;
-        `WATCH(i,dut.serial.core.tx_engine.fifo_tx.storage.bank.banks[i].ram.macro_cell)
-        `WATCH(i+BANKS/2,dut.serial.core.rx_engine.fifo_rx.storage.bank.banks[i].ram.macro_cell)
+        `WATCH(i,dut.serial.core.fifo_tx.storage.bank.banks[i].ram.macro_cell)
+        `WATCH(i+BANKS/2,dut.serial.core.fifo_rx.storage.bank.banks[i].ram.macro_cell)
         `undef WATCH
     end
     task automatic start_test;
@@ -56,19 +56,19 @@
             begin
                 if(inject==1)begin
                     cycles(513);
-                    force dut.serial.core.tx_engine.fifo_tx.storage.bank.banks[0].ram.q=32'h80000000;
+                    force dut.serial.core.fifo_tx.storage.bank.banks[0].ram.q=32'h80000000;
                     cycles(1);
-                    release dut.serial.core.tx_engine.fifo_tx.storage.bank.banks[0].ram.q;
+                    release dut.serial.core.fifo_tx.storage.bank.banks[0].ram.q;
                     cycles(9);
-                    force dut.serial.core.rx_engine.fifo_rx.storage.bank.banks[0].ram.q=32'h1;
+                    force dut.serial.core.fifo_rx.storage.bank.banks[0].ram.q=32'h1;
                     cycles(1);
-                    release dut.serial.core.rx_engine.fifo_rx.storage.bank.banks[0].ram.q;
+                    release dut.serial.core.fifo_rx.storage.bank.banks[0].ram.q;
                 end
                 if(inject==2)begin
                     cycles(5120);
-                    force dut.serial.core.rx_engine.fifo_rx.storage.bank.banks[BANKS/2-1].ram.q=32'h40000000;
+                    force dut.serial.core.fifo_rx.storage.bank.banks[BANKS/2-1].ram.q=32'h40000000;
                     cycles(1);
-                    release dut.serial.core.rx_engine.fifo_rx.storage.bank.banks[BANKS/2-1].ram.q;
+                    release dut.serial.core.fifo_rx.storage.bank.banks[BANKS/2-1].ram.q;
                 end
             end
         join

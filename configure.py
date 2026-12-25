@@ -61,9 +61,9 @@ def resolve(raw):
 
 
 def inputs():
-    files = [Path(__file__).resolve(), IP/'upstream.sha256', IP/'LICENSE', IP/'NOTICE',
+    files = [Path(__file__).resolve(), IP/'LICENSE', IP/'NOTICE',
              IP/'docs/FONT-LICENSE.txt', IP/'docs/assets/ecos_logo_color.svg']
-    for name in ('rtl','sim','sw','constraints','config','spec','tools','vendor'):
+    for name in ('rtl','sim','sw','constraints','config','spec','tools'):
         files.extend(p for p in (IP/name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
     return {str(f.relative_to(IP)):digest(f) for f in files}
 
@@ -122,7 +122,6 @@ def emit(kit, c, p):
         path.write_text(data)
     for name in ('LICENSE','NOTICE'):
         shutil.copyfile(IP/name,kit/name)
-    copy('upstream.sha256')
     for src in sorted((IP/'rtl').glob('*.*')):
         copy(src.relative_to(IP))
     for src in sorted((IP/'sim').glob('*')):
@@ -158,7 +157,7 @@ def emit(kit, c, p):
                                        '\n);\n    wire rs485_de,rs485_re_n;'))
         patch('rtl/uart_platform.sv',('    wire both_n=',"    assign rs485_de=1'b0;\n    assign rs485_re_n=1'b0;\n    wire both_n="))
     specialize.specialize(kit/'rtl',c)
-    modules = 'uart_queue.sv uart_transmitter.v uart_receiver.v uart_modes.sv uart_access.sv uart_features.sv uart_ip.sv'.split()
+    modules = 'uart_queue.sv uart_emit.sv uart_sample.sv uart_modes.sv uart_access.sv uart_features.sv uart_ip.sv'.split()
     if n>128:
         for f in ('banked.sv','ram.sv','leaf.sv'):
             copy('rtl/memory/'+f,'rtl/'+f)

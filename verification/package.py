@@ -28,11 +28,11 @@ def inventory(files):
 
 
 def collect():
-    require((ROOT/'.git').exists(),'Run make package from a Git checkout')
-    require(not git('status','--porcelain','--untracked-files=all'),'A clean source tree is required')
+    prefix = git('rev-parse','--show-prefix')
+    require(not git('status','--porcelain','--untracked-files=all','--','.'),'A clean source tree is required')
     commit = git('rev-parse','HEAD')
     files = {}
-    for entry in git('ls-tree','-rz',commit).split('\0'):
+    for entry in git('ls-tree','-rz','--full-tree',commit+':'+prefix.rstrip('/') if prefix else commit).split('\0'):
         if not entry:
             continue
         meta, name = entry.split('\t',1)
@@ -52,6 +52,11 @@ def collect():
         work = configure.WORK/'verification'/name
         require(configure.read(work/'result.json')==result,name)
         require(all(result[k]==value for k,value in reference[name].items()),name)
+        for kind,expected in result['pins']['logs'].items():
+            require(configure.digest(work/f'pins-{kind}.log')==expected,name)
+        require(configure.digest(directory/'build/uart.json')==result['pins']['mapped'],name)
+        for kind,expected in result['pins']['edges'].items():
+            require(configure.digest(work/f'edges-{kind}.log')==expected,name)
         for probe in ('traffic','bus'):
             require(configure.digest(work/(probe+'.log'))==result[probe],name)
         require(configure.read(directory/'profile.json')['inputs']==configure.inputs(),name)
@@ -73,7 +78,7 @@ def collect():
                     scope='Standalone digital IP. See RELEASE_NOTES.md for measured limits.')
     files['manifest.json'] = (json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()
     files['SHA256SUMS'] = inventory(files)
-    require(git('rev-parse','HEAD')==commit and not git('status','--porcelain'),'Source changed')
+    require(git('rev-parse','HEAD')==commit and not git('status','--porcelain','--','.'),'Source changed')
     return 'openip-uart-'+version, files
 
 

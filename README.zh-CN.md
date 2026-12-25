@@ -1,4 +1,4 @@
-# OpenIP UART 1.0
+# OpenIP UART 2.0
 
 [English](README.md) · [发布说明](RELEASE_NOTES.zh-CN.md) · [配置预设](config/profiles.json) · [C 语言示例](examples/send.c)
 
@@ -12,7 +12,7 @@ OpenIP UART 是独立的双时钟串口 IP，使用 32 位 APB4 从接口。每�
 | `full` | 开启全部可选协议与功能，寄存器 FIFO | [PDF](docs/full/Databook.zh-CN.pdf) · [MD](docs/full/Databook.zh-CN.md) · [HTML](docs/full/Databook.zh-CN.html) | [PDF](docs/full/Databook.pdf) · [MD](docs/full/Databook.md) · [HTML](docs/full/Databook.html) |
 | `full_march2048` | 双向各 2048 项，SRAM 接口及 MBIST | [PDF](docs/full_march2048/Databook.zh-CN.pdf) · [MD](docs/full_march2048/Databook.zh-CN.md) · [HTML](docs/full_march2048/Databook.zh-CN.html) | [PDF](docs/full_march2048/Databook.pdf) · [MD](docs/full_march2048/Databook.md) · [HTML](docs/full_march2048/Databook.html) |
 
-发布版为 `v1.0`，硬件接口标识为 `VERSION = 0x12`。端口、串行模式、寄存器偏移、复位值及读写副作用均以实例手册为准。其他配置可直接生成自己的手册。[离线目录](docs/index.html) 也可由 GitHub Pages 托管。
+软件包版本为 `2.0`，硬件接口标识为 `VERSION = 0x12`。端口、串行模式、寄存器偏移、复位值及读写副作用均以实例手册为准。其他配置可直接生成自己的手册。[离线目录](docs/index.html) 也可由 GitHub Pages 托管。
 
 ## 首次运行
 
@@ -67,8 +67,9 @@ python3 configure.py field --config examples/field.json --docs
 | 命令 | 覆盖范围 |
 | --- | --- |
 | `make lint` | 检查选定实例、配置一致性和 C 驱动。 |
+| `make engines` | 根据[收发接口约定](CORE.md)检查串行位流、接收采样、停止位、取消和 Break 恢复。 |
 | `make smoke` | 生成三种代表性实例，核对复位、总线和驱动行为。 |
-| `make verify` | 重新生成全部 26 种预设及双语手册，运行完整回归，生成 `build/matrix.json`。并发数 `UART_JOBS` 默认为 2。 |
+| `make verify` | 重新生成全部 26 种预设及双语手册，逐项比对 RTL 和通用网表的引脚测试结果，运行完整回归，生成 `build/matrix.json`。并发数 `UART_JOBS` 默认为 2。 |
 | `make site` | 更新 `docs/` 中的双语目录和三套参考手册。 |
 | `make package` | 在干净的 Git 工作区完整运行 `make verify` 后紧接着执行，核对验收清单并在 `out/` 生成 ZIP 和 SHA-256 文件。 |
 
@@ -76,4 +77,4 @@ python3 configure.py field --config examples/field.json --docs
 
 ## 许可与贡献
 
-详见[许可证](LICENSE)、[来源声明](NOTICE)、[上游原始文件](vendor/opencores/uart16550)和[贡献指南](CONTRIBUTING.md)。集成库采用 LGPL 2.1。保留上游原始声明及版本选择条款。
+OpenIP 设计、配置工具、测试、驱动及手册采用 [Apache License 2.0](LICENSE)。再分发时请保留[来源声明](NOTICE)，含 PDF 的分发包还需保留[字体许可](docs/FONT-LICENSE.txt)。提交变更前请阅读[贡献指南](CONTRIBUTING.md)。

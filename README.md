@@ -1,4 +1,4 @@
-# OpenIP UART 1.0
+# OpenIP UART 2.0
 
 [简体中文](README.zh-CN.md) · [Release notes](RELEASE_NOTES.md) · [Presets](config/profiles.json) · [Driver example](examples/send.c)
 
@@ -12,7 +12,7 @@ OpenIP UART is a configurable, standalone UART with a 32-bit APB4 target and ind
 | `full` | All protocol and feature switches, register FIFOs | [PDF](docs/full/Databook.pdf) · [MD](docs/full/Databook.md) · [HTML](docs/full/Databook.html) | [PDF](docs/full/Databook.zh-CN.pdf) · [MD](docs/full/Databook.zh-CN.md) · [HTML](docs/full/Databook.zh-CN.html) |
 | `full_march2048` | 2048 entries per direction, SRAM interface and MBIST | [PDF](docs/full_march2048/Databook.pdf) · [MD](docs/full_march2048/Databook.md) · [HTML](docs/full_march2048/Databook.html) | [PDF](docs/full_march2048/Databook.zh-CN.pdf) · [MD](docs/full_march2048/Databook.zh-CN.md) · [HTML](docs/full_march2048/Databook.zh-CN.html) |
 
-The register interface reports `VERSION = 0x12`. The package release is `v1.0`. Use the Databook generated for the selected profile. Each one lists the selected ports, modes, offsets, reset values and access side effects. Open [the offline catalog](docs/index.html) locally or serve `docs/` on GitHub Pages.
+The register interface reports `VERSION = 0x12`. The package version is `2.0`. Use the Databook generated for the selected profile. Each one lists the selected ports, modes, offsets, reset values and access side effects. Open [the offline catalog](docs/index.html) locally or serve `docs/` on GitHub Pages.
 
 ## First run
 
@@ -67,8 +67,9 @@ The manuals appear in `out/<profile>/out/databook/`. The [timing bench](tools/ma
 | Command | Scope |
 | --- | --- |
 | `make lint` | Lint and check the selected kit and C SDK. |
+| `make engines` | Check serialization, sampling, stop timing, cancellation and break recovery against the [serial contract](CORE.md). |
 | `make smoke` | Generate three representative profiles and check reset, bus and SDK behavior against frozen expectations. |
-| `make verify` | Rebuild all 26 presets, including manuals. Check the complete regression matrix and write `build/matrix.json`. `UART_JOBS` defaults to 2. |
+| `make verify` | Rebuild all 26 presets, including manuals. Compare the RTL and generic gate traces, check the complete regression matrix and write `build/matrix.json`. `UART_JOBS` defaults to 2. |
 | `make site` | Refresh the bilingual catalog and three reference sets in `docs/`. |
 | `make package` | In a clean Git checkout immediately after `make verify`, check the verified inventory and create the release ZIP and SHA-256 file in `out/`. |
 
@@ -76,4 +77,4 @@ The manuals appear in `out/<profile>/out/databook/`. The [timing bench](tools/ma
 
 ## License and contributions
 
-See [LICENSE](LICENSE), [NOTICE](NOTICE), the [preserved upstream sources](vendor/opencores/uart16550) and [contribution guide](CONTRIBUTING.md). The integrated library uses LGPL 2.1. Upstream notices and their version options are preserved.
+The OpenIP design, configuration tools, tests, software and manuals use the [Apache License 2.0](LICENSE). Retain the [notices](NOTICE) and the [font license](docs/FONT-LICENSE.txt) for PDF redistribution. See the [contribution guide](CONTRIBUTING.md).

@@ -2,7 +2,7 @@
 
 # OpenIP UART Databook
 
-`full   /   1.0   /   a061275fead2f33f`
+`full   /   2.0   /   f3cafd67b20f52b1`
 
 [PDF](Databook.pdf) · [HTML](Databook.html) · [简体中文](Databook.zh-CN.md) · [Trace data](timing.json)
 
@@ -126,7 +126,7 @@ full uses a 32-bit APB4 interface with independent PCLK and SCLK domains. Each d
 
 **Identity**
 
-Top module uart_platform. XCAP 0x0F. PCAP 0x2F. Option mask 0x0F. VERSION = 0x12 identifies the register interface. The package version is 1.0.
+Top module uart_platform. XCAP 0x0F. PCAP 0x2F. Option mask 0x0F. VERSION = 0x12 identifies the register interface. The package version is 2.0.
 
 **Protocol and option switches**
 

@@ -31,9 +31,7 @@ def specialize(rtl, cfg):
     if not cfg['rs485']:
         prune(core, 'uart_turnaround', ' direction(', "assign {driving,rs_ready} = 2'b0;")
     if not cfg['nine']:
-        prune(rtl / 'uart_receiver.v', 'uart_address_match', ' destination(', "assign addressed = 1'b0;")
+        prune(core, 'uart_address_match', ' destination(', "assign addressed = 1'b0;")
     if not cfg['sir']:
         prune(core, 'uart_ir_input', ' ir_front(', "assign ir_qualified = 1'b1;")
         prune(core, 'uart_sir_rx', ' demod(', "assign ir_rx = 1'b1;")
-        replace_block(rtl / 'uart_transmitter.v', '// Encode each zero separately', 'assign optical=|pulse;',
-                      "assign optical = 1'b0;")

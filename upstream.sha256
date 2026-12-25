@@ -1,3 +1,0 @@
-0cdb9f10a4b932b172fa5f653b4bf28ffd196fcf257b280a393514637b05f91f  vendor/opencores/uart16550/uart_defines.v
-dc396ece09fb65a6ece6db127e76b6f0fe422f3e8080df9f154c909a0aa0765e  vendor/opencores/uart16550/uart_receiver.v
-b60411bca43dd212203762541e1dba7295a3238cb0f7709d0256a71a2253be1f  vendor/opencores/uart16550/uart_transmitter.v

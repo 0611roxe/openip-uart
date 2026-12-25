@@ -35,7 +35,7 @@ figure img{width:100%;height:auto}figcaption{color:#615b56;font-size:14px}.scrol
 @media print{body{background:white}main{display:block}section{break-before:page}nav,.links{display:none}
 header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
 </style><main id="top"><header>
-<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART Databook</h1><small>basic   /   1.0   /   a166d5bc36ae8165</small></div>
+<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART Databook</h1><small>basic   /   2.0   /   639931880281c8e6</small></div>
 <div class="links"><a href="Databook.pdf">PDF</a> · <a href="Databook.md">Markdown</a> · <a href="Databook.zh-CN.html">简体中文</a> · <a href="timing.json">Trace data</a></div></header>
 <nav><b>Contents</b>
 <details><summary>01   Architecture</summary>
@@ -97,7 +97,7 @@ header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
 </nav><article>
 <section id="page3"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture</small><h2>1.1   Instance summary</h2>
 <h3>Compiled hardware</h3><p>basic uses a 32-bit APB4 interface with independent PCLK and SCLK domains. Each direction has a 128-character FIFO. Reset selects the single-character path. Enable FIFO mode in FCR before using the queues.</p>
-<h3>Identity</h3><p>Top module uart_platform. XCAP 0x00. PCAP 0x28. Option mask 0x00. VERSION = 0x12 identifies the register interface. The package version is 1.0.</p>
+<h3>Identity</h3><p>Top module uart_platform. XCAP 0x00. PCAP 0x28. Option mask 0x00. VERSION = 0x12 identifies the register interface. The package version is 2.0.</p>
 <h3>Protocol and option switches</h3><p>None. All extensions start inactive. The wake sampling path is fixed during generation.</p>
 <h3>Design files</h3><p>Use files.f for synthesis and sim.f for simulation from the kit directory. The component and its APB4 definitions are in out/ipxact. The C11 driver uses sw/include and sw/src. The register schema is spec/registers.json.</p>
 <h3>Integration boundary</h3><p>Digital IP only. Supply a transceiver, pad logic, clock gate implementation, reset distribution and timing constraints for the target technology. Verify the selected configuration before use.</p>

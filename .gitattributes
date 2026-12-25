@@ -1,5 +1,2 @@
 * text=auto eol=lf
 *.pdf binary
-# Keep historical HDL byte-exact for the independent upstream and design checks.
-vendor/** -text -whitespace
-rtl/uart_receiver.v -whitespace

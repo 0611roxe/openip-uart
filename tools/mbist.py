@@ -33,15 +33,9 @@ def integrate(b,n):
     change(p,'.clk(core_clk),.psel,','.march,.mismatch,.clk(core_clk),.psel,')
     p=rtl/'uart_ip.sv'
     change(p,'input wire ref_clk',bus%last+'input wire ref_clk')
-    for k,unit in enumerate(('transmitter','receiver')):
-        tag=('tx','rx')[k]
-        opening=tag+'_engine (\n        '
-        change(p,opening+'clk,',opening+f'march,mismatch[{k*half} +: {half}],clk,')
-        f=rtl/('uart_'+unit+'.v')
-        change(f,'(clk, wb_rst_i, lcr,','(march, mismatch, clk, wb_rst_i, lcr,')
-        point='input nine,' if k==0 else 'input lin,suppress;'
-        change(f,point,f'input [13:0] march;\noutput [{half-1}:0] mismatch;\n'+point)
-        change(f,'fifo_'+tag+' (','fifo_'+tag+' (\n    .march,.mismatch,')
+    for k,tag in enumerate(('tx','rx')):
+        start='fifo_'+tag+' ('
+        change(p,start,start+f'\n        .march,.mismatch(mismatch[{k*half} +: {half}]),')
     change(rtl/'uart_queue.sv','input wire clk, rst,',bus%(half-1)+'input wire clk, rst,')
     change(rtl/'banked.sv','input wire clk,we,',bus%(half-1)+'input wire clk,we,')
     change(rtl/'banked.sv','            .clk,.en(', '            .march,.mismatch(mismatch[k]),.clk,.en(')

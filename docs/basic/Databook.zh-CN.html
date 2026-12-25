@@ -35,7 +35,7 @@ figure img{width:100%;height:auto}figcaption{color:#615b56;font-size:14px}.scrol
 @media print{body{background:white}main{display:block}section{break-before:page}nav,.links{display:none}
 header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
 </style><main id="top"><header>
-<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART 使用手册</h1><small>basic   /   1.0   /   a166d5bc36ae8165</small></div>
+<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART 使用手册</h1><small>basic   /   2.0   /   639931880281c8e6</small></div>
 <div class="links"><a href="Databook.zh-CN.pdf">PDF</a> · <a href="Databook.zh-CN.md">Markdown</a> · <a href="Databook.html">English</a> · <a href="timing.json">波形采样数据</a></div></header>
 <nav><b>目录</b>
 <details><summary>01   架构与接口</summary>
@@ -97,7 +97,7 @@ header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
 </nav><article>
 <section id="page3"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口</small><h2>1.1   实例概览</h2>
 <h3>硬件配置</h3><p>basic 采用 32 位 APB4 接口，PCLK 与 SCLK 相互独立。收发 FIFO 深度均为 128 个字符。复位后默认为单字符模式。使用队列前需通过 FCR 启用 FIFO。</p>
-<h3>实例识别</h3><p>顶层为 uart_platform。XCAP 为 0x00，PCAP 为 0x28，可选功能掩码为 0x00。VERSION = 0x12 表示寄存器接口版本。发布包版本为 1.0。</p>
+<h3>实例识别</h3><p>顶层为 uart_platform。XCAP 为 0x00，PCAP 为 0x28，可选功能掩码为 0x00。VERSION = 0x12 表示寄存器接口版本。发布包版本为 2.0。</p>
 <h3>协议与选项</h3><p>无。复位后协议扩展均未启用。唤醒采样通路在生成时确定。</p>
 <h3>设计文件</h3><p>在实例目录下用 files.f 综合，用 sim.f 仿真。out/ipxact 包含组件与 APB4 描述。C11 驱动位于 sw/include 和 sw/src。寄存器定义见 spec/registers.json。</p>
 <h3>集成范围</h3><p>本核提供数字逻辑。外部需提供收发器、引脚逻辑、门控时钟实现、复位分发和目标时序约束。使用前请验证选定配置。</p>

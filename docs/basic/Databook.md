@@ -2,7 +2,7 @@
 
 # OpenIP UART Databook
 
-`basic   /   1.0   /   a166d5bc36ae8165`
+`basic   /   2.0   /   639931880281c8e6`
 
 [PDF](Databook.pdf) · [HTML](Databook.html) · [简体中文](Databook.zh-CN.md) · [Trace data](timing.json)
 
@@ -108,7 +108,7 @@ basic uses a 32-bit APB4 interface with independent PCLK and SCLK domains. Each 
 
 **Identity**
 
-Top module uart_platform. XCAP 0x00. PCAP 0x28. Option mask 0x00. VERSION = 0x12 identifies the register interface. The package version is 1.0.
+Top module uart_platform. XCAP 0x00. PCAP 0x28. Option mask 0x00. VERSION = 0x12 identifies the register interface. The package version is 2.0.
 
 **Protocol and option switches**
 

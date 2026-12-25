@@ -2,7 +2,7 @@
 
 # OpenIP UART Databook
 
-`full_march2048   /   1.0   /   aa7cdd73f8312362`
+`full_march2048   /   2.0   /   64acaf144b059d82`
 
 [PDF](Databook.pdf) · [HTML](Databook.html) · [简体中文](Databook.zh-CN.md) · [Trace data](timing.json)
 
@@ -127,7 +127,7 @@ full_march2048 uses a 32-bit APB4 interface with independent PCLK and SCLK domai
 
 **Identity**
 
-Top module uart_platform. XCAP 0x0F. PCAP 0x2F. Option mask 0x0F. VERSION = 0x12 identifies the register interface. The package version is 1.0.
+Top module uart_platform. XCAP 0x0F. PCAP 0x2F. Option mask 0x0F. VERSION = 0x12 identifies the register interface. The package version is 2.0.
 
 **Protocol and option switches**
 

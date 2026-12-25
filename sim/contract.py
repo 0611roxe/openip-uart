@@ -67,7 +67,7 @@ def view(check_synth):
     mbist = p['mbist'] != 'none'
     assert not mbist or banks
     assert p['top'] == p['wrapper'] == 'uart_platform' and p['inner'] == 'uart_selected'
-    assert p['version'] == '1.0' and c['clock'] == 'dual' and c['apb_width'] == 32
+    assert p['version'] == '2.0' and c['clock'] == 'dual' and c['apb_width'] == 32
     assert c['storage'] == ('sync' if banks else 'registers') and p['defines'] == []
     assert bus['apb4'] is True
     timeout, protect = bus['timeout'], bus['protection']
@@ -145,7 +145,7 @@ def view(check_synth):
     for name in ('apb4', 'apb4_rtl'):
         assert ET.parse(file(base + name + '.xml')).findtext('{*}name') == name
     flist = [e.findtext('{*}name') for e in xml.findall('.//{*}file')]
-    assert flist == ['../../rtl/uart_defines.v'] + ['../../'+n for n in sources[1:]]
+    assert flist == ['../../'+n for n in sources[1:]]
     for n in flist:
         file(base + n)
     inputs = ('pclk presetn sclk sresetn psel penable pwrite paddr pstrb pprot pwdata uart_rx '

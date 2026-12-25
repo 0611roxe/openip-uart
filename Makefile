@@ -36,3 +36,12 @@ site:
 	$(PYTHON) verification/site_docs.py
 package:
 	$(PYTHON) verification/package.py
+
+.PHONY: engines
+IVERILOG ?= iverilog
+VVP ?= vvp
+engines:
+	mkdir -p build
+	$(IVERILOG) -g2012 -s engines -o build/engines rtl/uart_emit.sv rtl/uart_sample.sv verification/engines.sv
+	$(VVP) build/engines
+verify: engines

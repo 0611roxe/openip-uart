@@ -2,7 +2,7 @@
 
 # OpenIP UART 使用手册
 
-`full_march2048   /   1.0   /   aa7cdd73f8312362`
+`full_march2048   /   2.0   /   64acaf144b059d82`
 
 [PDF](Databook.zh-CN.pdf) · [HTML](Databook.zh-CN.html) · [English](Databook.md) · [波形采样数据](timing.json)
 
@@ -127,7 +127,7 @@ full_march2048 采用 32 位 APB4 接口，PCLK 与 SCLK 相互独立。收发 F
 
 **实例识别**
 
-顶层为 uart_platform。XCAP 为 0x0F，PCAP 为 0x2F，可选功能掩码为 0x0F。VERSION = 0x12 表示寄存器接口版本。发布包版本为 1.0。
+顶层为 uart_platform。XCAP 为 0x0F，PCAP 为 0x2F，可选功能掩码为 0x0F。VERSION = 0x12 表示寄存器接口版本。发布包版本为 2.0。
 
 **协议与选项**
 

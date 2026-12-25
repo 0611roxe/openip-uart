@@ -50,9 +50,8 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
     wire tx_lost;
     wire clear_tx_lost=wr && a==10 && wd[4];
     wire [AW:0] nt, nr;
-    wire [3:0] rx_state;
-    wire [2:0] tx_state;
-    wire [9:0] timeout_count;
+    wire receiving, in_frame;
+    reg [9:0] timeout_count;
     wire [10:0] head;
     wire rx_error, overflow, arrival, ser_tx;
     wire dlab=lcr[7], loop_en=mcr[4];
@@ -102,21 +101,6 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
         end
     wire tick=(divisor!=0 && phase==1);
     wire dl_write=wr && dlab && (a==0 || a==1 || (FRACTIONAL && a==13));
-    // The serial pipeline reserves three tick edges after leaving STOP.
-    // Account for that tail even if the queue is empty.
-    reg [2:0] previous_tx;
-    reg [1:0] remaining;
-    always @(posedge clk or negedge resetn) begin
-        if (!resetn) begin previous_tx<=0; remaining<=0; end
-        else if (soft_reset) begin previous_tx<=0; remaining<=0; end
-        else begin
-            previous_tx<=tx_state;
-            if (previous_tx==4 && tx_state==0) remaining<=tick ? 2 : 3;
-            else if (tick && remaining!=0) remaining<=remaining-1'b1;
-        end
-    end
-    wire active=tx_state!=0;
-    wire in_frame=active || remaining!=0 || (previous_tx==4 && tx_state==0);
     wire data_ready=nr!=0;
     wire empty=nt==0;
     always @(posedge clk or negedge resetn)
@@ -149,7 +133,7 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
     wire [6:0] frame_events;
     wire [7:0] frame_pid;
     wire [10:0] incoming;
-    wire busy=frame_active || lin_search || lin_update || driving || in_frame || rx_state!=0 || arrival || data_ready ||
+    wire busy=frame_active || lin_search || lin_update || driving || in_frame || receiving || arrival || data_ready ||
               (!empty && divisor!=0 && !dlab);
     uart_access #(.TIMEOUT(8),.PROTECTION(2)) access_unit(
         .clk(ref_clk),.resetn,.psel,.penable,.pwrite,.paddr,.pprot,.lane0(pstrb[0]),.strobed(|pstrb),
@@ -273,14 +257,28 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
         .clk, .resetn, .enabled(rs && !soft_reset), .tick,
         .request((start_ok && !empty) || lcr[6]), .transmitting(in_frame),
         .lead_ticks,.tail_ticks,
-        .rx_free(duplex || (rx_state==0 && sync_in[4])), .drive(driving), .ready(rs_ready));
+        .rx_free(duplex || (!receiving && sync_in[4])), .drive(driving), .ready(rs_ready));
     wire tx_grant=start_ok && !lcr[6] && (!rs || rs_ready);
-    wire allow_tx=active || tx_grant;
-    // The parity slot carries the queued ninth data bit in 9N1.
-    wire [7:0] framing=nine ? 8'h0b : lcr;
-    wire [7:0] tx_fmt={1'b0,lcr[6] && !in_frame && (!rs || rs_ready),framing[5:0]};
-    openip_uart_transmitter #(.AW(AW),.NINE(NINE)) tx_engine (
-        clk,rst,tx_fmt,put,wd,tick && allow_tx,ser_tx,tx_state,nt,flush_tx,clear_tx_lost,multi,soft_reset,tx_lost,tx_grant,test_pop,test_head,nine,marked,sir,optical);
+    wire [5:0] framing = nine ? 6'h0b : lcr[5:0];
+    localparam integer TW = NINE ? 9 : 8;
+    localparam integer RW = NINE ? 12 : 11;
+    wire [TW-1:0] tx_front;
+    wire [8:0] tx_word = 9'(tx_front);
+    wire send_byte = put;
+    wire [8:0] send_word = {marked,wd};
+    wire consume, line;
+    assign test_head = tx_word[7:0];
+    uart_queue #(.AW(AW),.WIDTH(TW),.RX(0)) fifo_tx (
+        .clk,.rst,.flush(flush_tx),.multi,.push(send_byte),.pop(consume || test_pop),
+        .clear_oe(clear_tx_lost),.din(TW'(send_word)),.dout(tx_front),
+        .count(nt),.overrun(tx_lost),.any_error());
+    uart_emit serializer(
+        .clk,.rst,.clear(soft_reset),.tick,.grant(tx_grant && !testing),
+        .available(!empty),.format(framing),.data(tx_word[7:0]),.nine,
+        .mark(tx_word[8]),.infrared(sir),.replace_head(send_byte && !multi),
+        .consume,.level(line),
+        .occupied(in_frame),.light(optical));
+    assign ser_tx = line && !(lcr[6] && !in_frame && (!rs || rs_ready));
     assign uart_tx=sir ? (irctrl[0] ? 1'b0 : optical) : loop_en || ser_tx;
     uart_sir_rx demod(
         .clk,.resetn,.enabled(sir && !soft_reset && (irctrl[0] || !in_frame)),.tick,
@@ -303,10 +301,41 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
         end
     end
     wire rx_tick=tick && !dlab && !((config_write && a==3 && wd[7] || write_bank && wd[0]) && !busy);
-    openip_uart_receiver #(.AW(AW),.NINE(NINE)) rx_engine (
-        clk,rst,framing,pop,filtered,rx_tick,timeout_count,nr,head,rx_error,overflow,
-        flush_rx,clear_lsr,rx_state,arrival,multi,soft_reset,test_push,wd,
-        nine,mode[4],mode[5],own_addr,mask,second,filter_ctl,change_mode,head_mark,selected,lin,suppress,incoming);
+    wire complete, marked_rx, addressed;
+    wire [7:0] frame_ticks;
+    uart_sample decoder(
+        .clk,.rst,.clear(soft_reset || suppress || testing),.tick(rx_tick),
+        .pin(filtered),.nine,.format(framing),.occupied(receiving),
+        .valid(complete),.mark(marked_rx),.record(incoming),.duration(frame_ticks));
+    uart_address_match destination(
+        .value(incoming[10:3]),.primary_addr(own_addr),.mask,.second,
+        .secondary(filter_ctl[0]),.broadcast(mode[5]),.hit(addressed));
+    // Keep a damaged address distinct from payload until after filtering.
+    wire address_valid = marked_rx && !incoming[0];
+    reg listening;
+    assign selected = listening;
+    always @(posedge clk or negedge resetn)
+        if (!resetn) listening<=0;
+        else if (change_mode || flush_rx || !mode[4]) listening<=0;
+        else if (complete && (marked_rx || incoming[0])) listening<=address_valid && addressed;
+    wire accept_word = !mode[4] || (marked_rx ? address_valid && addressed && !filter_ctl[1] : listening);
+    // A subsequent LIN header starts with a full-frame low before the
+    // synchronizer recognizes the longer LIN break. Keep it out of RX.
+    assign arrival = complete && accept_word && !suppress && !(lin && incoming[2]);
+    wire [RW-1:0] rx_front;
+    wire [11:0] deposit = test_push ? {1'b0,wd,3'b0} : {address_valid,incoming};
+    assign {head_mark,head}=12'(rx_front);
+    uart_queue #(.AW(AW),.WIDTH(RW),.RX(1)) fifo_rx (
+        .clk,.rst,.flush(flush_rx),.multi,.push(arrival || test_push),.pop,
+        .clear_oe(clear_lsr),.din(RW'(deposit)),.dout(rx_front),
+        .count(nr),.overrun(overflow),.any_error(rx_error));
+
+    // Four complete character times, including any fractional stop.
+    always @(posedge clk or negedge resetn)
+        if (!resetn) timeout_count<=0;
+        else if (flush_rx || pop || arrival || !data_ready)
+            timeout_count<={frame_ticks,2'b0}-1'b1;
+        else if (rx_tick && timeout_count!=0) timeout_count<=timeout_count-1'b1;
     uart_lin_frame subscriber(
         .clk,.resetn,.enabled(lin && frame_cfg[3:0]!=0 && !soft_reset && !change_mode),
         .tick,.begin_frame(lin_update),.new_break(lin_break),.flush(flush_rx),
@@ -392,7 +421,7 @@ module uart_ip #(parameter integer AW=7, parameter bit VOTE=1,
     reg [7:0] quiet_tx,quiet_rx;
     wire stop_hint=lin || driving || psel || !resetn || testing || dlab || lcr[6] || divisor==0;
     wire tx_quiet=!stop_hint && empty && !in_frame && !irq && !(DMA && ack_tx);
-    wire rx_quiet=!stop_hint && !data_ready && !arrival && rx_state==0 && filtered &&
+    wire rx_quiet=!stop_hint && !data_ready && !arrival && !receiving && filtered &&
                   sample && !irq && !(DMA && ack_rx);
     always @(posedge clk or negedge resetn) begin
         if (!resetn) begin quiet_tx<=0; quiet_rx<=0; end

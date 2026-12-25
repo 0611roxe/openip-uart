@@ -165,11 +165,10 @@ def component(top,label,settings):
             elem(vector,'left',len(p['bits'])-1);elem(vector,'right',0)
     fs=elem(elem(root,'fileSets'),'fileSet')
     elem(fs,'name','sources')
-    for f in ['rtl/uart_defines.v',*files]:
+    for f in files:
         entry=elem(fs,'file')
         elem(entry,'name','../../'+f)
         elem(entry,'fileType','systemVerilogSource')
-        if f.endswith('defines.v'):elem(entry,'isIncludeFile','true')
     # Dynamic selection and serial-domain signals have no generic
     # conditional selector in this component's 1685-2014 address map.
     ext=elem(root,'vendorExtensions')

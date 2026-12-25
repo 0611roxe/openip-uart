@@ -2,7 +2,7 @@
 
 # OpenIP UART 使用手册
 
-`basic   /   1.0   /   a166d5bc36ae8165`
+`basic   /   2.0   /   639931880281c8e6`
 
 [PDF](Databook.zh-CN.pdf) · [HTML](Databook.zh-CN.html) · [English](Databook.md) · [波形采样数据](timing.json)
 
@@ -108,7 +108,7 @@ basic 采用 32 位 APB4 接口，PCLK 与 SCLK 相互独立。收发 FIFO 深�
 
 **实例识别**
 
-顶层为 uart_platform。XCAP 为 0x00，PCAP 为 0x28，可选功能掩码为 0x00。VERSION = 0x12 表示寄存器接口版本。发布包版本为 1.0。
+顶层为 uart_platform。XCAP 为 0x00，PCAP 为 0x28，可选功能掩码为 0x00。VERSION = 0x12 表示寄存器接口版本。发布包版本为 2.0。
 
 **协议与选项**
 

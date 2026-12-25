@@ -42,7 +42,7 @@ a:hover,a:focus{background:#fff0e5}footer{margin-top:2em}header small{color:#a63
         result.append('</article>')
     result.append('''</section><footer>Generate the exact manual with <code>make docs PROFILE=…</code>.<br>
 其他配置请使用生成命令取得对应手册。<br>
-<small>© OpenIP contributors · <a href="LICENSE.txt">LGPL 2.1</a> · <a href="NOTICE.txt">Notices</a> · <a href="FONT-LICENSE.txt">Font license</a></small></footer></main></html>''')
+<small>© OpenIP contributors · <a href="LICENSE.txt">Apache 2.0</a> · <a href="NOTICE.txt">Notices</a> · <a href="FONT-LICENSE.txt">Font license</a></small></footer></main></html>''')
     return ('\n'.join(result)+'\n').encode()
 
 

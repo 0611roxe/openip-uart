@@ -22,7 +22,6 @@ GRID = [(3000,5000,0),(3000,5000,4998),(7001,3001,91),
 
 
 def design(kit):
-    """The three dated provenance lines are outside the frozen RTL content."""
     files={}
     for name in ('rtl','sw','constraints','files.f','sim.f','synth.ys','platform.sdc','Makefile','sim'):
         base=kit/name
@@ -30,11 +29,6 @@ def design(kit):
             if not f.is_file() or f.name=='contract.py':
                 continue
             data=f.read_bytes()
-            if f.suffix=='.v':
-                lines=data.split(b'\n',3)
-                require(len(lines)==4 and lines[0].startswith(b'// OpenIP contributors modified') and
-                        all(x.startswith(b'//') for x in lines[:3]),f)
-                data=lines[-1]
             files[str(f.relative_to(kit))]=sha256(data).hexdigest()
     return sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
 
@@ -89,6 +83,7 @@ def test(name,extended):
     stats=dict(kit=before,resets=resets,design=ref['design'])
     if extended:
         stats['netlist']=domains.review(kit,c)
+        stats['pins']=pins(kit,work,run,c)
     for source in ('bus','traffic') if extended else ('bus',):
         obj=work/source
         run(source+'-compile',command(kit,work,obj,source,run))
@@ -108,6 +103,26 @@ def test(name,extended):
     configure.save(work/'result.json',stats)
     print('VERIFIED',name,'resets',resets,flush=True)
     return stats
+
+
+def pins(kit,work,run,c):
+    # Replay the exact generic mapped JSON inspected by domains.review.
+    run('write-gates',[tool('yosys'),'-p','read_json build/uart.json; write_verilog -noattr build/gates.v'])
+    gate=['build/gates.v']+(['sim/model.sv'] if c['depth']>128 else [])
+    logs={}
+    edges={}
+    for kind,files in [('rtl',['-f','sim.f']),('gate',gate)]:
+        key='pins-'+kind
+        run(key+'-compile',[tool('iverilog'),'-g2012','-Isim','-s','pins','-o',work/key,*files,os.path.relpath(HERE/'pins.sv',kit)])
+        text=run(key,[tool('vvp'),work/key])
+        require('PINS_PASS' in text and ('MARCH ' in text)==c['mbist'],key)
+        logs[kind]=configure.digest(work/(key+'.log'))
+        key='edges-'+kind
+        run(key+'-compile',[tool('iverilog'),'-g2012','-Isim','-s','edges','-o',work/key,*files,os.path.relpath(HERE/'edges.sv',kit)])
+        require('EDGES_PASS' in run(key,[tool('vvp'),work/key]),key)
+        edges[kind]=configure.digest(work/(key+'.log'))
+    require(logs['rtl']==logs['gate'] and edges['rtl']==edges['gate'],(kit.name,logs,edges))
+    return dict(logs=logs,edges=edges,mapped=configure.digest(kit/'build/uart.json'))
 
 
 def command(kit,work,obj,source,run):
@@ -178,7 +193,6 @@ def main():
         (configure.WORK/'matrix.json').unlink(missing_ok=True)
         source=evidence.identity()
     before=configure.inputs()
-    subprocess.run(['sha256sum','-c','--strict','upstream.sha256'],cwd=IP,check=True)
     require(invalid()==44,'guard')
     with ThreadPoolExecutor(int(os.environ.get('UART_JOBS','2'))) as pool:
         jobs={n:pool.submit(test,n,opt.full) for n in names}

@@ -134,14 +134,14 @@ def structural(modules, mbist):
                 require(z['C']==[bit(m,'clk')],'internal clock')
                 if 'R' in z:
                     require(any(k in m['ports'] and z['R']==m['ports'][k]['bits']
-                                for k in ('rst','resetn','wb_rst_i')),'internal reset')
+                                for k in ('rst','resetn')),'internal reset')
                 stats['reset' if 'R' in z else 'unreset']+=1
             elif c['type'] in modules and 'clk' in z and name!='uart_selected':
                 clock='ref_clk' if inst in ('access_unit','ir_front') else 'clk'
                 require(z['clk']==[bit(m,clock)],'child clock')
-                for pin in ('resetn','rst','wb_rst_i'):
+                for pin in ('resetn','rst'):
                     if pin in z:
-                        net='resetn' if pin=='resetn' else ('rst' if 'rst' in m['netnames'] else 'wb_rst_i')
+                        net='resetn' if pin=='resetn' else 'rst'
                         require(z[pin]==[bit(m,net)],'child reset')
     return dict(bridge_flops=len(ff),crossings=len(seen),module_flops=dict(stats))
 
