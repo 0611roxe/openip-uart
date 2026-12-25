@@ -1,0 +1,14 @@
+# Single, continuously powered UART. The external scope owns both supplies.
+upf_version 2.1
+create_power_domain PD_UART -include_scope
+create_supply_port VDD -domain PD_UART -direction in
+create_supply_port VSS -domain PD_UART -direction in
+create_supply_net VDD -domain PD_UART
+create_supply_net VSS -domain PD_UART
+connect_supply_net VDD -ports {VDD}
+connect_supply_net VSS -ports {VSS}
+set_domain_supply_net PD_UART -primary_power_net VDD -primary_ground_net VSS
+add_port_state VDD -state {ON 1.20}
+add_port_state VSS -state {GROUND 0.0}
+create_pst UART_PST -supplies {VDD VSS}
+add_pst_state RUN -pst UART_PST -state {ON GROUND}
