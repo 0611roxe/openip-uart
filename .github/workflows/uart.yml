@@ -1,0 +1,56 @@
+name: UART
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      UART_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install host and manual dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential tcl python3-venv fontconfig fonts-droid-fallback
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - uses: YosysHQ/setup-oss-cad-suite@c7845bc0d335c8076aa22047e85972caa8a916df # v4
+        with:
+          version: '2026-02-15'
+          github-token: ${{ github.token }}
+      - name: Exercise the public entry points
+        run: |
+          source .venv/bin/activate
+          make lint
+          make example
+          make smoke
+          make site
+          git diff --exit-code -- docs
+      - name: Verify every preset and package a clean tree
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          source .venv/bin/activate
+          make verify
+          make package
+          (cd out && sha256sum -c SHA256SUMS)
+      - name: Save the local release candidate
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openip-uart
+          path: |
+            out/*.zip
+            out/SHA256SUMS
+          if-no-files-found: error

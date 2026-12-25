@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 196" width="1000" height="392" font-family="Arial,sans-serif">
+<text x="10.00" y="18.00" font-size="9" font-weight="700" fill="#615B56">SCLK sample</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="105.00,24.00 105.00,186.00"/>
+<text x="114.58" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="128.75,24.00 128.75,186.00"/>
+<text x="138.32" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="152.50,24.00 152.50,186.00"/>
+<text x="162.07" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">2</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="176.25,24.00 176.25,186.00"/>
+<text x="185.82" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">3</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="200.00,24.00 200.00,186.00"/>
+<text x="209.57" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">4</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="223.75,24.00 223.75,186.00"/>
+<text x="233.32" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">5</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="247.50,24.00 247.50,186.00"/>
+<text x="257.07" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">6</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="271.25,24.00 271.25,186.00"/>
+<text x="280.82" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">7</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="295.00,24.00 295.00,186.00"/>
+<text x="304.57" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">8</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="318.75,24.00 318.75,186.00"/>
+<text x="328.32" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">9</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="342.50,24.00 342.50,186.00"/>
+<text x="349.77" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">10</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="366.25,24.00 366.25,186.00"/>
+<text x="373.52" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">11</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="390.00,24.00 390.00,186.00"/>
+<text x="397.27" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">12</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="413.75,24.00 413.75,186.00"/>
+<text x="421.02" y="18.00" font-size="8.5" font-weight="700" fill="#A63D00">13</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="437.50,24.00 437.50,186.00"/>
+<text x="444.77" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">14</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="461.25,24.00 461.25,186.00"/>
+<text x="468.52" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">15</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="485.00,24.00 485.00,186.00"/>
+<text x="10.00" y="44.00" font-size="9" font-weight="700" fill="#272421">psel</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,48.00 128.75,48.00 128.75,34.00 390.00,34.00 390.00,48.00 485.00,48.00"/>
+<text x="10.00" y="69.00" font-size="9" font-weight="700" fill="#272421">pready</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,73.00 366.25,73.00 366.25,59.00 390.00,59.00 390.00,73.00 485.00,73.00"/>
+<text x="10.00" y="94.00" font-size="9" font-weight="700" fill="#272421">irq</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,84.00 366.25,84.00 366.25,98.00 485.00,98.00"/>
+<text x="10.00" y="119.00" font-size="9" font-weight="700" fill="#272421">dma_rx_req_n</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,123.00 437.50,123.00 437.50,109.00 485.00,109.00"/>
+<text x="10.00" y="144.00" font-size="9" font-weight="700" fill="#272421">dma_rx_single_n</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,148.00 437.50,148.00 437.50,134.00 485.00,134.00"/>
+<text x="10.00" y="169.00" font-size="9" font-weight="700" fill="#272421">dma_rx_ack_n</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,159.00 413.75,159.00 413.75,173.00 437.50,173.00 437.50,159.00 485.00,159.00"/>
+<polyline fill="none" stroke="#A63D00" stroke-width="0.8" points="413.75,24.00 437.50,24.00 437.50,186.00 413.75,186.00 413.75,24.00"/>
+</svg>

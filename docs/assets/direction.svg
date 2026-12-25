@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 165" width="1000" height="330" font-family="Arial,sans-serif">
+<text x="10.00" y="22.00" font-size="9" font-weight="700" fill="#615B56">Bit</text>
+<text x="10.00" y="151.00" font-size="9" font-weight="700" fill="#615B56">Value</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="118.11,28.00 118.11,139.00"/>
+<text x="122.98" y="22.00" font-size="8.5" font-weight="700" fill="#272421">Start</text>
+<text x="130.98" y="151.00" font-size="9" font-weight="400" fill="#272421">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="148.85,28.00 148.85,139.00"/>
+<text x="160.02" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D0</text>
+<text x="161.72" y="151.00" font-size="9" font-weight="400" fill="#272421">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="179.59,28.00 179.59,139.00"/>
+<text x="190.76" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D1</text>
+<text x="192.46" y="151.00" font-size="9" font-weight="400" fill="#272421">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="210.33,28.00 210.33,139.00"/>
+<text x="221.50" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D2</text>
+<text x="223.20" y="151.00" font-size="9" font-weight="400" fill="#272421">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="241.07,28.00 241.07,139.00"/>
+<text x="252.24" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D3</text>
+<text x="253.94" y="151.00" font-size="9" font-weight="400" fill="#272421">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="271.81,28.00 271.81,139.00"/>
+<text x="282.99" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D4</text>
+<text x="284.69" y="151.00" font-size="9" font-weight="400" fill="#272421">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="302.56,28.00 302.56,139.00"/>
+<text x="313.73" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D5</text>
+<text x="315.43" y="151.00" font-size="9" font-weight="400" fill="#272421">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="333.30,28.00 333.30,139.00"/>
+<text x="344.47" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D6</text>
+<text x="346.17" y="151.00" font-size="9" font-weight="400" fill="#272421">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="364.04,28.00 364.04,139.00"/>
+<text x="375.21" y="22.00" font-size="8.5" font-weight="700" fill="#272421">D7</text>
+<text x="376.91" y="151.00" font-size="9" font-weight="400" fill="#272421">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="394.78,28.00 394.78,139.00"/>
+<text x="401.75" y="22.00" font-size="8.5" font-weight="700" fill="#272421">Stop</text>
+<text x="407.65" y="151.00" font-size="9" font-weight="400" fill="#272421">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.65" points="425.52,28.00 425.52,139.00"/>
+<text x="9.00" y="53.00" font-size="9" font-weight="700" fill="#272421">uart_tx</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="72.00,40.00 118.11,40.00 118.11,58.00 179.59,58.00 179.59,40.00 241.07,40.00 241.07,58.00 302.56,58.00 302.56,40.00 333.30,40.00 333.30,58.00 364.04,58.00 364.04,40.00 487.00,40.00"/>
+<text x="9.00" y="83.00" font-size="9" font-weight="700" fill="#272421">rs485_de</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="72.00,88.00 81.61,88.00 81.61,70.00 456.26,70.00 456.26,88.00 487.00,88.00"/>
+<text x="9.00" y="113.00" font-size="9" font-weight="700" fill="#272421">rs485_re_n</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="72.00,118.00 487.00,118.00"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 171" width="1000" height="342" font-family="Arial,sans-serif">
+<text x="10.00" y="18.00" font-size="9" font-weight="700" fill="#615B56">PCLK sample</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="105.00,24.00 105.00,161.00"/>
+<text x="117.32" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="134.23,24.00 134.23,161.00"/>
+<text x="146.55" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="163.46,24.00 163.46,161.00"/>
+<text x="175.78" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">2</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="192.69,24.00 192.69,161.00"/>
+<text x="205.01" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">3</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="221.92,24.00 221.92,161.00"/>
+<text x="234.24" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">4</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="251.15,24.00 251.15,161.00"/>
+<text x="263.47" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">5</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="280.38,24.00 280.38,161.00"/>
+<text x="292.70" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">6</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="309.62,24.00 309.62,161.00"/>
+<text x="321.93" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">7</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="338.85,24.00 338.85,161.00"/>
+<text x="351.16" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">8</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="368.08,24.00 368.08,161.00"/>
+<text x="380.39" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">9</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="397.31,24.00 397.31,161.00"/>
+<text x="407.32" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">10</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="426.54,24.00 426.54,161.00"/>
+<text x="436.55" y="18.00" font-size="8.5" font-weight="700" fill="#A63D00">11</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="455.77,24.00 455.77,161.00"/>
+<text x="465.78" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">12</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="485.00,24.00 485.00,161.00"/>
+<text x="10.00" y="44.00" font-size="9" font-weight="700" fill="#272421">psel</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,48.00 134.23,48.00 134.23,34.00 455.77,34.00 455.77,48.00 485.00,48.00"/>
+<text x="10.00" y="69.00" font-size="9" font-weight="700" fill="#272421">penable</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,73.00 163.46,73.00 163.46,59.00 455.77,59.00 455.77,73.00 485.00,73.00"/>
+<text x="10.00" y="94.00" font-size="9" font-weight="700" fill="#272421">pwrite</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,98.00 485.00,98.00"/>
+<text x="10.00" y="119.00" font-size="9" font-weight="700" fill="#272421">pready</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,123.00 426.54,123.00 426.54,109.00 455.77,109.00 455.77,123.00 485.00,123.00"/>
+<text x="10.00" y="144.00" font-size="9" font-weight="700" fill="#272421">pslverr</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,148.00 485.00,148.00"/>
+<polyline fill="none" stroke="#A63D00" stroke-width="0.8" points="426.54,24.00 455.77,24.00 455.77,161.00 426.54,161.00 426.54,24.00"/>
+</svg>

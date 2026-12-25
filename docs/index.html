@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenIP UART • Databooks</title>
+<style>
+body{margin:0;color:#272421;background:#f7f5f3;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:4vw}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+header{background:white;border-bottom:3px solid #ff710d;padding:4%;margin-bottom:24px}
+b,code{color:#a63d00}h1{font-size:clamp(27px,4vw,45px);line-height:1.2;margin:.35em 0}
+article{background:white;padding:1.5em;border-top:3px solid #ff710d}
+h2{font-size:22px;margin:.7em 0}small{color:#615b56}a{color:#a63d00;text-underline-offset:3px}
+a:hover,a:focus{background:#fff0e5}footer{margin-top:2em}header small{color:#a63d00}
+</style><main>
+<header><img width="52" src="assets/ecos_logo_color.svg" alt="eCOS"><h1>OpenIP UART 1.0</h1>
+Databooks · 串口使用手册</header>
+<p>Start with <b>basic</b>. Match the manual to your profile before writing registers.<br>
+首次使用请选择基础版。编程前请核对实例名称与功能掩码。</p><section>
+<article><code>basic</code><h2>Standard UART<br>基础串口</h2>128 × 2 &nbsp; FIFO<br><small>Register FIFOs · 寄存器队列</small>
+<p><b>English</b><br><a href="basic/Databook.html">HTML</a> &nbsp; <a href="basic/Databook.pdf">PDF</a> &nbsp; <a href="basic/Databook.md">Markdown</a></p>
+<p><b>简体中文</b><br><a href="basic/Databook.zh-CN.html">HTML</a> &nbsp; <a href="basic/Databook.zh-CN.pdf">PDF</a> &nbsp; <a href="basic/Databook.zh-CN.md">Markdown</a></p>
+</article>
+<article><code>full</code><h2>Protocol options<br>协议扩展</h2>128 × 2 &nbsp; FIFO<br><small>RS-485 · 9-bit · SIR · LIN</small>
+<p><b>English</b><br><a href="full/Databook.html">HTML</a> &nbsp; <a href="full/Databook.pdf">PDF</a> &nbsp; <a href="full/Databook.md">Markdown</a></p>
+<p><b>简体中文</b><br><a href="full/Databook.zh-CN.html">HTML</a> &nbsp; <a href="full/Databook.zh-CN.pdf">PDF</a> &nbsp; <a href="full/Databook.zh-CN.md">Markdown</a></p>
+</article>
+<article><code>full_march2048</code><h2>Memory interface<br>存储器接口</h2>2048 × 2 &nbsp; FIFO<br><small>Synchronous SRAM · MBIST</small>
+<p><b>English</b><br><a href="full_march2048/Databook.html">HTML</a> &nbsp; <a href="full_march2048/Databook.pdf">PDF</a> &nbsp; <a href="full_march2048/Databook.md">Markdown</a></p>
+<p><b>简体中文</b><br><a href="full_march2048/Databook.zh-CN.html">HTML</a> &nbsp; <a href="full_march2048/Databook.zh-CN.pdf">PDF</a> &nbsp; <a href="full_march2048/Databook.zh-CN.md">Markdown</a></p>
+</article>
+</section><footer>Generate the exact manual with <code>make docs PROFILE=…</code>.<br>
+其他配置请使用生成命令取得对应手册。<br>
+<small>© OpenIP contributors · <a href="LICENSE.txt">LGPL 2.1</a> · <a href="NOTICE.txt">Notices</a> · <a href="FONT-LICENSE.txt">Font license</a></small></footer></main></html>

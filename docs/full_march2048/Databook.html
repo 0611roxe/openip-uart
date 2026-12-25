@@ -1,0 +1,1848 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenIP UART Databook | full_march2048</title><style>
+:root{--ink:#272421;--tone:#a63d00;--rule:#e6dbd2;--accent:#ff710d;--pale:#fff0e5}
+body{margin:0;color:var(--ink);background:#f7f5f3;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:292px minmax(0,1fr);gap:18px}
+header,nav,section{padding:clamp(18px,3vw,38px);background:white}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;border-bottom:3px solid var(--accent)}
+.logo{width:52px;height:52px;flex:none}h1{font-size:clamp(23px,3vw,32px);line-height:1.25;margin:0 0 8px}
+header small{display:block;overflow-wrap:anywhere}.links{margin-left:auto}a{color:var(--tone);text-underline-offset:3px}
+nav{position:sticky;top:0;max-height:100vh;overflow:auto;padding:20px;box-sizing:border-box}
+nav a{font-size:14px;display:block;text-decoration:none;padding:5px 0 5px 14px}
+summary{cursor:pointer;font-weight:600;line-height:1.45;padding:10px 0}
+summary::marker{color:var(--accent)}nav>details{border-top:1px solid var(--rule)}
+nav details details{margin-left:14px;font-size:14px}nav a:hover,summary:hover{color:var(--tone);background:var(--pale)}
+nav b{display:block;padding-bottom:14px}section{margin:0 0 18px}h2{margin:10px 0 24px;line-height:1.25}
+small,h3{color:var(--tone);font-weight:650}h3{margin:1.6em 0 .4em;scroll-margin-top:12px}
+section:target{box-shadow:inset 4px 0 var(--accent)}h3:target{background:var(--pale)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px}
+table:not(.fields){border-block:1px solid #615b56}
+table:not(.fields) th{border-bottom:1px solid #615b56}table:not(.fields) tbody tr+tr{border-top:1px solid var(--rule)}
+figure{margin:20px 0}.caption{font-weight:600}
+figure img{width:100%;height:auto}figcaption{color:#615b56;font-size:14px}.scroll{overflow-x:auto}
+.fields{table-layout:fixed;font:13px/1.4 monospace;break-inside:avoid}
+.fields thead,.fields tbody tr{background:transparent}
+.fields .reset td{color:#615b56;font-weight:400}
+.bits{display:grid;grid-template-columns:max-content max-content 1fr;gap:8px 16px;font-size:14px}
+.bits dt{font-family:monospace;font-weight:bold;overflow-wrap:anywhere}.bits dd{margin:0}.bits dd:nth-of-type(odd){color:#615b56}
+.fields th,.fields td{text-align:center;padding:6px 3px}
+.fields th,.fields .reserved{color:#615b56;font-weight:400}
+.fields th[scope=row]{width:7ch;text-align:left}
+.fields td{border:1px solid #928B84;font-weight:700}
+.print-logo{display:none}
+@media(max-width:520px){.bits{gap:10px;grid-template-columns:minmax(0,9ch) auto 1fr;font-size:13px}.fields{font-size:12px}.fields td{padding-inline:2px}}
+@media(max-width:860px){main{display:block}header{flex-wrap:wrap}.links{margin-left:0}section{margin-top:15px}nav{position:static;max-height:45vh}}
+@media print{body{background:white}main{display:block}section{break-before:page}nav,.links{display:none}
+header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
+</style><main id="top"><header>
+<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART Databook</h1><small>full_march2048   /   1.0   /   aa7cdd73f8312362</small></div>
+<div class="links"><a href="Databook.pdf">PDF</a> · <a href="Databook.md">Markdown</a> · <a href="Databook.zh-CN.html">简体中文</a> · <a href="timing.json">Trace data</a></div></header>
+<nav><b>Contents</b>
+<details><summary>01   Architecture</summary>
+<a href="#page3">1.1   Instance summary</a>
+<a href="#page4">1.2   Port and bus contract</a>
+<details><summary>Pin reference</summary>
+<a href="#page5">1.3.1   Bus, clocks and reset pins</a>
+<a href="#page6">1.3.2   Serial and modem pins</a>
+<a href="#page7">1.3.3   DMA and power control pins</a>
+<a href="#page8">1.3.4   Memory test pins</a>
+</details>
+<a href="#page9">1.4   APB read and error response</a>
+</details>
+<details><summary>02   Operation</summary>
+<a href="#page10">2.1   UART initialization sequence</a>
+<a href="#page11">2.2   First transfer and reconfiguration</a>
+<a href="#page12">2.3   Serial frame and baud calculation</a>
+<a href="#page13">2.4   Interrupts, flow and DMA</a>
+<a href="#page14">2.5   Interrupt service and error recovery</a>
+<a href="#page15">2.6   Receive DMA handshake</a>
+<a href="#page16">2.7   Sleep entry and explicit wake</a>
+</details>
+<details><summary>03   Serial modes</summary>
+<a href="#page17">3.1   Protocol selection</a>
+<a href="#page18">3.2   RS-485 driver timing</a>
+<a href="#page19">3.3   Address marks and filtering</a>
+<a href="#page20">3.4   Infrared pulse encoding</a>
+<a href="#page21">3.5   LIN header and frame checks</a>
+<a href="#page22">3.6   Selected enhancements</a>
+</details>
+<details><summary>04   Integration</summary>
+<a href="#page23">4.1   Driver and fault handling</a>
+<a href="#page24">4.2   Clocks, resets and storage</a>
+<a href="#page25">4.3   Destructive memory test</a>
+<a href="#page26">4.4   Operating limits</a>
+</details>
+<details><summary>05   Registers</summary>
+<a href="#page27">5.1   Register overview</a>
+<a href="#page28">5.2   Address decoding and access rules</a>
+<details><summary>Data path and control</summary>
+<a href="#page29">5.3.1   Data path and control index</a>
+<a href="#page30">5.3.2   Data window and divisor latches</a>
+<a href="#page31">5.3.3   Interrupt identification and FIFO control</a>
+<a href="#page32">5.3.4   Line format and modem control</a>
+<a href="#page33">5.3.5   Line and modem status</a>
+<a href="#page34">5.3.6   Receive snapshot</a>
+<a href="#page35">5.3.7   FIFO status and occupancy</a>
+<a href="#page36">5.3.8   Baud, flow and software reset</a>
+</details>
+<details><summary>Identification and test</summary>
+<a href="#page37">5.4.1   Identification and test index</a>
+<a href="#page38">5.4.2   Device identity and capabilities</a>
+<a href="#page39">5.4.3   Capacity and upper bits</a>
+<a href="#page40">5.4.4   Bus and peripheral capabilities</a>
+<a href="#page41">5.4.5   FIFO and break controls</a>
+<a href="#page42">5.4.6   Busy status and register banks</a>
+<a href="#page43">5.4.7   FIFO diagnostic access</a>
+</details>
+<details><summary>Options and addressing</summary>
+<a href="#page44">5.5.1   Options and addressing index</a>
+<a href="#page45">5.5.2   RTS, DMA policy and addressing</a>
+<a href="#page46">5.5.3   Transmit control and protocol capabilities</a>
+<a href="#page47">5.5.4   Protocol selection and status</a>
+<a href="#page48">5.5.5   Nine-bit address and data</a>
+</details>
+<details><summary>Protocol and capabilities</summary>
+<a href="#page49">5.6.1   Protocol and capabilities index</a>
+<a href="#page50">5.6.2   LIN rate and RS-485 guards</a>
+<a href="#page51">5.6.3   LIN frame monitoring</a>
+<a href="#page52">5.6.4   Direction and infrared control</a>
+<a href="#page53">5.6.5   Address filtering</a>
+<a href="#page54">5.6.6   Interface and option discovery</a>
+</details>
+</details>
+</nav><article>
+<section id="page3"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture</small><h2>1.1   Instance summary</h2>
+<h3>Compiled hardware</h3><p>full_march2048 uses a 32-bit APB4 interface with independent PCLK and SCLK domains. Each direction has a 2048-character FIFO. Reset selects the single-character path. Enable FIFO mode in FCR before using the queues.</p>
+<h3>Identity</h3><p>Top module uart_platform. XCAP 0x0F. PCAP 0x2F. Option mask 0x0F. VERSION = 0x12 identifies the register interface. The package version is 1.0.</p>
+<h3>Protocol and option switches</h3><p>rs485, nine, sir, lin, fast_wake, independent_rts, dma_modes, auto_address. All extensions start inactive. The wake sampling path is fixed during generation.</p>
+<h3>Design files</h3><p>Use files.f for synthesis and sim.f for simulation from the kit directory. The component and its APB4 definitions are in out/ipxact. The C11 driver uses sw/include and sw/src. The register schema is spec/registers.json.</p>
+<h3>Integration boundary</h3><p>Digital IP only. Supply a transceiver, pad logic, clock gate implementation, reset distribution and timing constraints for the target technology. Verify the selected configuration before use.</p>
+<figure><img src="../assets/architecture-2048.svg" alt="Figure 1-1    Data paths and clock domains. Control and data arrows show logical direction."><figcaption>Figure 1-1    Data paths and clock domains. Control and data arrows show logical direction.</figcaption></figure>
+<a href="#top">Contents</a></section>
+<section id="page4"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture</small><h2>1.2   Port and bus contract</h2>
+<h3>APB4 target</h3><p>Drive psel with address and controls in setup, then assert penable. Hold paddr[7:0], pwrite, pwdata[31:0], pstrb[3:0] and pprot[2:0] stable through the edge that accepts pready. Sample prdata[31:0] or pslverr at completion. The bridge permits one outstanding access.</p>
+<h3>Data lanes</h3><p>Registers occupy the low byte of aligned words. Read with PSTRB zero. For writes use 0x1. Upper lanes alone have no effect. Misalignment, invalid protection, strobed reads and locked writes return errors. An error response suppresses the register read or write.</p>
+<h3>Protection and waits</h3><p>Protection 2. Policy 0 accepts all attributes, 1 allows privileged data (1 or 3), and 2 allows privileged secure data (1). Resource timeout is 8 SCLK cycles. Zero disables waits. Bridge synchronization adds latency independently.</p>
+<h3>Serial and modem</h3><p>uart_rx is asynchronous. uart_tx idles high. The modem inputs cts_n, dsr_n, ri_n and dcd_n are active low. Tie unused inputs high. Outputs are rts_n, dtr_n, out1_n and out2_n. irq is active high in PCLK. baud_tick, tx_idle and rx_idle originate on the serial side.</p>
+<h3>Direction</h3><p>rs485_de is active high and rs485_re_n is active low. Without RS-485 both outputs are tied low. The pins drive an external transceiver.</p>
+<a href="#top">Contents</a></section>
+<section id="page5"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture   /   Pin reference</small><h2>1.3.1   Bus, clocks and reset pins</h2>
+<div class="scroll"><table><thead><tr><th>Port</th><th>I/O</th><th>Domain</th><th>Function</th></tr></thead><tbody>
+<tr><td>pclk</td><td>IN</td><td>PCLK</td><td>Rising edge samples APB signals.</td></tr>
+<tr><td>sclk</td><td>IN</td><td>SCLK</td><td>Serial reference. Keep running during sleep.</td></tr>
+<tr><td>presetn</td><td>IN</td><td>Async</td><td>Low aborts both sides. Release synchronously in each domain.</td></tr>
+<tr><td>sresetn</td><td>IN</td><td>Async</td><td>Low aborts both sides. Release synchronously in each domain.</td></tr>
+<tr><td>psel</td><td>IN</td><td>PCLK</td><td>Select the target in setup and access.</td></tr>
+<tr><td>penable</td><td>IN</td><td>PCLK</td><td>Low in setup, high during access and waits.</td></tr>
+<tr><td>pwrite</td><td>IN</td><td>PCLK</td><td>High for a write, low for a read.</td></tr>
+<tr><td>paddr[7:0]</td><td>IN</td><td>PCLK</td><td>Byte offset from the aligned peripheral base.</td></tr>
+<tr><td>pstrb[3:0]</td><td>IN</td><td>PCLK</td><td>Byte enables. Select lane zero for writes.</td></tr>
+<tr><td>pprot[2:0]</td><td>IN</td><td>PCLK</td><td>Access attributes. Value 1 works for every policy.</td></tr>
+<tr><td>pwdata[31:0]</td><td>IN</td><td>PCLK</td><td>Write payload in bits 7 to 0.</td></tr>
+<tr><td>prdata[31:0]</td><td>OUT</td><td>PCLK</td><td>Zero outside a successful completion.</td></tr>
+<tr><td>pready</td><td>OUT</td><td>PCLK</td><td>High on the terminal access beat.</td></tr>
+<tr><td>pslverr</td><td>OUT</td><td>PCLK</td><td>Sample with PREADY. Discard failed reads.</td></tr>
+<tr><td>irq</td><td>OUT</td><td>PCLK</td><td>Active high, synchronized interrupt level.</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page6"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture   /   Pin reference</small><h2>1.3.2   Serial and modem pins</h2>
+<div class="scroll"><table><thead><tr><th>Port</th><th>I/O</th><th>Domain</th><th>Function</th></tr></thead><tbody>
+<tr><td>uart_rx</td><td>IN</td><td>Async</td><td>Idle high. Connect a line receiver or tie high.</td></tr>
+<tr><td>uart_tx</td><td>OUT</td><td>SCLK</td><td>Ordinary UART idles high.</td></tr>
+<tr><td>baud_tick</td><td>OUT</td><td>SCLK</td><td>Sample enable. Do not treat it as a clock.</td></tr>
+<tr><td>tx_idle</td><td>OUT</td><td>SCLK</td><td>Quiet indicators for power management.</td></tr>
+<tr><td>rx_idle</td><td>OUT</td><td>SCLK</td><td>Quiet indicators for power management.</td></tr>
+<tr><td>cts_n</td><td>IN</td><td>Async</td><td>Clear to send. Automatic CTS checks active low.</td></tr>
+<tr><td>dsr_n</td><td>IN</td><td>Async</td><td>Data set ready. Tie high if unused.</td></tr>
+<tr><td>ri_n</td><td>IN</td><td>Async</td><td>Ring indicator. Tie high if unused.</td></tr>
+<tr><td>dcd_n</td><td>IN</td><td>Async</td><td>Carrier detect. Tie high if unused.</td></tr>
+<tr><td>rts_n</td><td>OUT</td><td>SCLK</td><td>Request to send or automatic receive flow.</td></tr>
+<tr><td>dtr_n</td><td>OUT</td><td>SCLK</td><td>Data terminal ready, active low.</td></tr>
+<tr><td>out1_n</td><td>OUT</td><td>SCLK</td><td>Auxiliary outputs, active low.</td></tr>
+<tr><td>out2_n</td><td>OUT</td><td>SCLK</td><td>Auxiliary outputs, active low.</td></tr>
+<tr><td>rs485_de</td><td>OUT</td><td>SCLK</td><td>External driver enable. Tied low when absent.</td></tr>
+<tr><td>rs485_re_n</td><td>OUT</td><td>SCLK</td><td>Receiver enable, active low. Tied low when absent.</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page7"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture   /   Pin reference</small><h2>1.3.3   DMA and power control pins</h2>
+<div class="scroll"><table><thead><tr><th>Port</th><th>I/O</th><th>Domain</th><th>Function</th></tr></thead><tbody>
+<tr><td>dma_tx_req_n</td><td>OUT</td><td>SCLK</td><td>TX occupancy reached the low watermark.</td></tr>
+<tr><td>dma_tx_single_n</td><td>OUT</td><td>SCLK</td><td>Space for a transmit character.</td></tr>
+<tr><td>dma_rx_req_n</td><td>OUT</td><td>SCLK</td><td>RX occupancy reached the receive trigger.</td></tr>
+<tr><td>dma_rx_single_n</td><td>OUT</td><td>SCLK</td><td>At least one character is ready.</td></tr>
+<tr><td>dma_tx_ack_n</td><td>IN</td><td>SCLK</td><td>Drive low after servicing. Tie high if unused.</td></tr>
+<tr><td>dma_rx_ack_n</td><td>IN</td><td>SCLK</td><td>Drive low after servicing. Tie high if unused.</td></tr>
+<tr><td>sleep_req</td><td>IN</td><td>SCLK</td><td>Request internal clock gating. Tie low if unused.</td></tr>
+<tr><td>sleep_ack</td><td>OUT</td><td>SCLK</td><td>The controller has accepted the sleep request.</td></tr>
+<tr><td>wake_req</td><td>IN</td><td>SCLK</td><td>Assert high to wake early. Tie low if unused.</td></tr>
+<tr><td>wake_pending</td><td>OUT</td><td>SCLK</td><td>A wake occurred. Clear by dropping sleep_req.</td></tr>
+<tr><td>test_en</td><td>IN</td><td>SCLK</td><td>Force the gate open. Hold low for normal use.</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page8"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture   /   Pin reference</small><h2>1.3.4   Memory test pins</h2>
+<div class="scroll"><table><thead><tr><th>Port</th><th>I/O</th><th>Domain</th><th>Function</th></tr></thead><tbody>
+<tr><td>mbist_mode</td><td>IN</td><td>SCLK</td><td>Strap at reset release. Keep low for UART use.</td></tr>
+<tr><td>mbist_start</td><td>IN</td><td>SCLK</td><td>Pulse to start a destructive test.</td></tr>
+<tr><td>mbist_active</td><td>OUT</td><td>SCLK</td><td>Test mode selected. The serial core is held in reset.</td></tr>
+<tr><td>mbist_busy</td><td>OUT</td><td>SCLK</td><td>Test in progress.</td></tr>
+<tr><td>mbist_done</td><td>OUT</td><td>SCLK</td><td>Test completed. Inspect the failure bitmap.</td></tr>
+<tr><td>mbist_failed[7:0]</td><td>OUT</td><td>SCLK</td><td>One failure bit per bank.</td></tr>
+<tr><td>mbist_row[8:0]</td><td>OUT</td><td>SCLK</td><td>First failing row or test step.</td></tr>
+<tr><td>mbist_step[2:0]</td><td>OUT</td><td>SCLK</td><td>First failing row or test step.</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page9"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   Architecture</small><h2>1.4   APB read and error response</h2>
+<h3>Reading the traces</h3><p>The bench drives PCLK and SCLK at 100 MHz with aligned edges. Each column records the value immediately before a rising edge. Index 1 is setup. Wait in access from 2 through 10. At 11, sample PREADY, PSLVERR and the read data together. Other clock ratios change the wait count.</p>
+<figure><img src="../assets/read.svg" alt="Figure 1-2    Aligned read. ID at 0x44 returns 0x55 with PPROT = 1 and PSTRB = 0."><figcaption>Figure 1-2    Aligned read. ID at 0x44 returns 0x55 with PPROT = 1 and PSTRB = 0.</figcaption></figure>
+<figure><img src="../assets/fault.svg" alt="Figure 1-3    Misaligned read at 0x45 with the same attributes. PSLVERR is high at completion. Discard the read data."><figcaption>Figure 1-3    Misaligned read at 0x45 with the same attributes. PSLVERR is high at completion. Discard the read data.</figcaption></figure>
+<a href="#top">Contents</a></section>
+<section id="page10"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.1   UART initialization sequence</h2>
+<h3>Initial conditions</h3><p>Release both resets with both clocks running. Use SCLK = 100 MHz, 115200 baud and 8N1. Keep the line idle and DMA inactive. Only the configuration routine may access the UART.</p>
+<h3>APB4 transfer requirements</h3><p>Use PPROT = 1. Set PSTRB to 0 for reads and 1 for writes. Sample PSLVERR with PSEL, PENABLE and PREADY high. Stop on a bus error, polling timeout or readback mismatch.</p>
+<p class="caption">Table 2-1    Initialization accesses for 115200 baud, 8N1</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Operation</th><th>Register</th><th>Byte offset</th><th>Value or test</th><th>Function</th></tr></thead><tbody>
+<tr><td>1</td><td>Read</td><td><a href="#reg-ID">ID</a></td><td>0x44</td><td>0x55</td><td>Verify the device identifier.</td></tr>
+<tr><td>2</td><td>Poll</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>BUSY = 0</td><td>Wait for idle with a finite timeout.</td></tr>
+<tr><td>3</td><td>Write</td><td><a href="#reg-IER">IER</a></td><td>0x04</td><td>0x00</td><td>Mask interrupt sources with DLAB clear.</td></tr>
+<tr><td>4</td><td>Write</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x83</td><td>Select 8N1 and open the divisor bank.</td></tr>
+<tr><td>5</td><td>Read</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x83</td><td>Confirm DLAB before divisor writes.</td></tr>
+<tr><td>6</td><td>Write</td><td><a href="#reg-DLM">DLM</a></td><td>0x04</td><td>0x00</td><td>Load the high byte of the divisor.</td></tr>
+<tr><td>7</td><td>Write</td><td><a href="#reg-DLL">DLL</a></td><td>0x00</td><td>0x36</td><td>Load the low byte. The divisor is 54.</td></tr>
+<tr><td>8</td><td>Write</td><td><a href="#reg-FRAC">FRAC</a></td><td>0x34</td><td>0x41</td><td>Set the fraction to 65/256.</td></tr>
+<tr><td>9</td><td>Read</td><td><a href="#reg-DLM">DLM</a></td><td>0x04</td><td>0x00</td><td>Verify the upper byte.</td></tr>
+<tr><td>10</td><td>Read</td><td><a href="#reg-DLL">DLL</a></td><td>0x00</td><td>0x36</td><td>Verify the lower byte.</td></tr>
+<tr><td>11</td><td>Read</td><td><a href="#reg-FRAC">FRAC</a></td><td>0x34</td><td>0x41</td><td>Verify the fraction.</td></tr>
+<tr><td>12</td><td>Write</td><td><a href="#reg-FCR">FCR</a></td><td>0x08</td><td>0x07</td><td>Enable and flush both FIFOs.</td></tr>
+<tr><td>13</td><td>Read</td><td><a href="#reg-SFCR">SFCR</a></td><td>0x6C</td><td>0x01</td><td>Verify FIFO enable and trigger code.</td></tr>
+<tr><td>14</td><td>Write</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x03</td><td>Clear DLAB to restore data access.</td></tr>
+<tr><td>15</td><td>Read</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x03</td><td>Verify the data window and format.</td></tr>
+</tbody></table></div>
+<h3>Completion criteria</h3><p>Confirm LCR = 0x03 and SFCR = 0x01. A busy write can leave DLAB unchanged. Read SFCR to check FIFO settings because offset 0x08 reads IIR.</p>
+<a href="#top">Contents</a></section>
+<section id="page11"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.2   First transfer and reconfiguration</h2>
+<h3>Instance identification</h3><p>Before enabling data transfer, compare CAP, PCAP, XCAP, FIFO depth and option bits with the generated header. An absent OPTSTAT at 0xFC reads zero. CAP.PEEK indicates that FLAGS.BUSY is available without acknowledging interrupts.</p>
+<h3>External loopback test</h3><p>In the testbench, connect uart_tx to uart_rx before transmission. Use the initialized 8N1 configuration and bounded polls. The receiver must return one character with no line errors.</p>
+<p class="caption">Table 2-2    Transmit and receive checks in external loopback</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Operation</th><th>Register</th><th>Byte offset</th><th>Value or test</th><th>Function</th></tr></thead><tbody>
+<tr><td>1</td><td>Poll</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>ROOM = 1</td><td>Wait for transmit capacity.</td></tr>
+<tr><td>2</td><td>Write</td><td><a href="#reg-THR">THR</a></td><td>0x00</td><td>0x55</td><td>Enqueue one character.</td></tr>
+<tr><td>3</td><td>Poll</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>RX = 1</td><td>Wait for received data.</td></tr>
+<tr><td>4</td><td>Read</td><td><a href="#reg-RXTAKE">RXTAKE</a></td><td>0x20</td><td>[4:0] = 0x01</td><td>Capture the head and verify its status.</td></tr>
+<tr><td>5</td><td>Read</td><td><a href="#reg-RXDATA">RXDATA</a></td><td>0x24</td><td>0x55</td><td>Compare the captured byte.</td></tr>
+<tr><td>6</td><td>Poll</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>IDLE = 1</td><td>Wait for the transmitter to finish.</td></tr>
+</tbody></table></div>
+<h3>Data integrity</h3><p>THR completion indicates that the bus transaction finished. Check FLAGS.TXLOST for dropped writes. RXTAKE consumes a character when DR is set. Prevent other readers from replacing the snapshot before reading RXDATA.</p>
+<h3>Reconfiguration conditions</h3><p>Stop DMA and competing writers, drain both queues, clear break and exit FIFO test. Confirm that TX and RX are idle. Changing FIFO mode flushes both queues. RESET = 0xA5 discards state and is reserved for recovery.</p>
+<a href="#top">Contents</a></section>
+<section id="page12"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.3   Serial frame and baud calculation</h2>
+<figure><img src="../assets/serial.svg" alt="Figure 2-1    TX of 0xA6 in 8N1. With divisor 2 and FRAC = 0, each bit spans 32 SCLK cycles (320 ns at 100 MHz)."><figcaption>Figure 2-1    TX of 0xA6 in 8N1. With divisor 2 and FRAC = 0, each bit spans 32 SCLK cycles (320 ns at 100 MHz).</figcaption></figure>
+<h3>Wire order</h3><p>A low start bit follows idle high. Read D0 first. Here the data is 0, 1, 1, 0, 0, 1, 0, 1. A high stop bit ends the frame. Adjacent equal bits have no transition. The ordinary receiver uses a majority vote across three samples.</p>
+<h3>Selecting the nearest rate</h3><p>Baud = SCLK / (16 x (D + FRAC / 256)). D = 0 stops the generator. Round 16 x SCLK_Hz / target_baud to obtain Q. Use D = Q &gt;&gt; 8 and FRAC = Q &amp; 255. D must be 1 through 65535. Each fractional carry adds one SCLK cycle to a sample interval. An 8N1 frame occupies ten bit times.</p>
+<div class="scroll"><table><thead><tr><th>Target</th><th>D</th><th>FRAC</th><th>Actual baud</th><th>Error (ppm)</th></tr></thead><tbody>
+<tr><td>9600</td><td>651</td><td>11</td><td>9599.98</td><td>-2.00</td></tr>
+<tr><td>115200</td><td>54</td><td>65</td><td>115199.08</td><td>-8.00</td></tr>
+<tr><td>1000000</td><td>6</td><td>64</td><td>1000000.00</td><td>+0.00</td></tr>
+<tr><td>3125000</td><td>2</td><td>0</td><td>3125000.00</td><td>+0.00</td></tr>
+</tbody></table></div>
+<h3>Example conditions</h3><p>All rows assume a 100 MHz serial reference. Check the combined errors of the local divider, reference clock and remote transmitter.</p>
+<a href="#top">Contents</a></section>
+<section id="page13"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.4   Interrupts, flow and DMA</h2>
+<h3>Interrupt order</h3><p>Read IIR bits 3:0. In descending priority the causes are line status (6), RX trigger (4), RX timeout (12), TX low (2), modem (0), busy write (7) and none (1). Recheck after servicing each source. The PCLK synchronization adds delay.</p>
+<h3>Acknowledgement</h3><p>Reading IIR for cause 2 acknowledges TX. Read LSR for line errors and MSR for modem changes. Drain RX or clear its queue for receive service. Read USR to acknowledge a busy write. FLAGS reads have no such side effect.</p>
+<h3>Queue policy</h3><p>RX trigger codes 0 to 3 select 1, 512, 1024 and 2046 characters. TX requests use occupancy at or below TXMARK. Write an upper threshold first if present. Read the low count before the high count. Exclude competing readers during the snapshot.</p>
+<h3>DMA and flow</h3><p>Use dma_tx_req_n, dma_rx_req_n, dma_tx_single_n and dma_rx_single_n with active-low acknowledgements dma_tx_ack_n and dma_rx_ack_n synchronous to SCLK. Tie unused acknowledgements high. Complete data movement before acknowledgement. DMASA acknowledges both directions. FLOW selects automatic CTS and RTS.</p>
+<h3>Full and empty access</h3><p>With resource waits enabled an empty RBR or full THR can time out. With waits disabled a completed write can still lose data. Check TXLOST. A newly available slot wins on the deadline.</p>
+<a href="#top">Contents</a></section>
+<section id="page14"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.5   Interrupt service and error recovery</h2>
+<div class="scroll"><table><thead><tr><th>IIR[3:0]</th><th>Enable</th><th>Cause</th><th>Service action in priority order</th></tr></thead><tbody>
+<tr><td>0x6</td><td>IER[2]</td><td>Line status</td><td>Inspect LSR. Preserve per-byte tags using RXTAKE.</td></tr>
+<tr><td>0x4</td><td>IER[0]</td><td>RX trigger</td><td>Drain below the selected trigger.</td></tr>
+<tr><td>0xC</td><td>IER[0]</td><td>RX timeout</td><td>Read pending characters even below the trigger.</td></tr>
+<tr><td>0x2</td><td>IER[1]</td><td>TX low</td><td>The IIR read acknowledges it. Refill or mask.</td></tr>
+<tr><td>0x0</td><td>IER[3]</td><td>Modem event</td><td>Read MSR and retain the change bits.</td></tr>
+<tr><td>0x7</td><td>-</td><td>Busy write</td><td>Read USR. Retry configuration after idle.</td></tr>
+<tr><td>0x1</td><td>-</td><td>No interrupt</td><td>Exit the service loop.</td></tr>
+</tbody></table></div>
+<h3>Status belongs to a character</h3><p>RXTAKE consumes the head when DR is set and copies its byte into RXDATA. Interpret BI, FE and PE on that item. OE indicates lost input. Reject or flag damaged data before passing it upstream. A second RXTAKE replaces the snapshot.</p>
+<h3>Busy writes and destructive reads</h3><p>A busy LCR write preserves format and DLAB but can still change the break bit. The busy interrupt is separate from PSLVERR. Use FLAGS.BUSY for polling. Read USR only when acknowledging the event. Bound the service loop if traffic continues.</p>
+<a href="#top">Contents</a></section>
+<section id="page15"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.6   Receive DMA handshake</h2>
+<figure><img src="../assets/dma.svg" alt="Figure 2-2    One pending RX byte. The RBR read completes at sample 11. The DMA master acknowledges at 13."><figcaption>Figure 2-2    One pending RX byte. The RBR read completes at sample 11. The DMA master acknowledges at 13.</figcaption></figure>
+<h3>What the lines mean</h3><p>The default held mode asserts active-low RX request at the FIFO trigger and RX single when data is available. Here the trigger is one and IER.RX is enabled. IRQ follows the synchronized source. Both DMA lines remain asserted after the data read until the explicit acknowledgement.</p>
+<h3>Size each transfer</h3><p>Service one byte per APB transfer. A held request can outlive its original condition. Check the available count before a burst and assign one consumer per queue. Acknowledge only after successful data movement. DMASA bit 0 clears both directions.</p>
+<h3>Transmit path</h3><p>TX request indicates the low watermark. TX single indicates a free slot. Both can assert soon after reset. Mask an unused DMA channel and hold its acknowledgement high.</p>
+<a href="#top">Contents</a></section>
+<section id="page16"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   Operation</small><h2>2.7   Sleep entry and explicit wake</h2>
+<figure><img src="../assets/wake.svg" alt="Figure 2-3    SCLK samples. A one-cycle wake_req pulse at sample 4 wakes the gated domain."><figcaption>Figure 2-3    SCLK samples. A one-cycle wake_req pulse at sample 4 wakes the gated domain.</figcaption></figure>
+<h3>Before requesting sleep</h3><p>Start the divider, close DLAB, stop DMA traffic and clear pending service. The example waits for quiet before raising sleep_req. With no activity, the two idle counters each require 192 sample enables. FLAGS.IDLE alone only describes the transmit path.</p>
+<h3>At wake</h3><p>Keep SCLK running. A local APB selection, test enable, DMA acknowledgement, synchronized RX low or modem change can restore the core clock. The example drives wake_req before any start bit. Observe sleep_ack low and wake_pending high, then drop sleep_req to clear pending.</p>
+<h3>Reset during an access</h3><p>Either reset cancels the bridge. Drop PSEL and PENABLE, restore both clocks and reinitialize. Check the peer before replaying any byte that may already have left the pin.</p>
+<a href="#top">Contents</a></section>
+<section id="page17"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.1   Protocol selection</h2>
+<h3>Entry conditions</h3><p>Start in ordinary 8N1 with loopback, automatic flow and break off. Enter at idle. Only compiled modes are legal. RS-485 and nine-bit operation may coexist. SIR and LIN are exclusive. Read XSTAT.REJECT after configuration. Return XMODE to zero before changing setup.</p>
+<h3>RS-485</h3><p>Configure RSLEAD and RSTAIL in sample ticks before entering mode 1. XDIR modes 0 to 3 drive DE and /RE from bits 0 and 1. Mode 4 follows active RTS. Mode 5 enables automatic duplex. Enqueue completion does not imply immediate DE assertion. Measure guards at the pins.</p>
+<h3>Nine-bit addressing</h3><p>Select mode 2. TX9 writes marked bytes. THR writes ordinary bytes. RX9 records the head and captured marks. FILTER requires nine-bit mode. BCAST requires FILTER. Program XADDR, AMASK, ADDR2 and ACTRL in normal mode. Payload-only filtering suppresses the matched address.</p>
+<h3>SIR</h3><p>Mode 4 enables optical pulses. IRCTRL selects internal loopback or qualified low pulses. MINUS1 encodes the minimum consecutive low samples minus one. Verify optical conversion and distortion externally.</p>
+<h3>LIN monitoring</h3><p>Mode 8 monitors break, sync, baud, protected identifier and frame status. Set length 1 to 8 in LINCFG for subscriber checks. Use LINSTAT and LINPID together. The host owns scheduling, network policy and response generation.</p>
+<a href="#top">Contents</a></section>
+<section id="page18"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.2   RS-485 driver timing</h2>
+<figure><img src="../assets/direction.svg" alt="Figure 3-1    XDIR = 5, XMODE = 1. TX sends 0xA6 with 16 sample ticks programmed at each end."><figcaption>Figure 3-1    XDIR = 5, XMODE = 1. TX sends 0xA6 with 16 sample ticks programmed at each end.</figcaption></figure>
+<h3>Automatic direction</h3><p>With the divider set to 2, one sample tick spans two SCLK cycles. DE rises 38 SCLK cycles before the first start bit in this capture and stays high 32 cycles beyond the stop bit. The launch includes internal pipeline time. The programmed lead count alone does not predict the pin delay.</p>
+<div class="scroll"><table><thead><tr><th>XDIR</th><th>DE / RE_n</th><th>Application</th></tr></thead><tbody>
+<tr><td>0 - 3</td><td>bit 0 / bit 1</td><td>Manual drive. Select inactive pins before exit.</td></tr>
+<tr><td>4</td><td>!rts_n / !rts_n</td><td>Track RTS for a shared line.</td></tr>
+<tr><td>5</td><td>drive / 0</td><td>Automatic drive, receiver stays enabled.</td></tr>
+</tbody></table></div>
+<h3>Before releasing the bus</h3><p>Wait for XSTAT.DRIVE to clear in automatic mode. Check the external driver turn-off time. Return XMODE to zero and restore XDIR to zero before ordinary UART operation.</p>
+<a href="#top">Contents</a></section>
+<section id="page19"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.3   Address marks and filtering</h2>
+<figure><img src="../assets/address.svg" alt="Figure 3-2    TX9 sends 0x26 with a high ninth bit. THR sends an unmarked character in this mode."><figcaption>Figure 3-2    TX9 sends 0x26 with a high ninth bit. THR sends an unmarked character in this mode.</figcaption></figure>
+<h3>Configure the receiver</h3><p>Before mode entry write XADDR = 0x30, AMASK = 0xF0, ADDR2 = 0x65 and ACTRL = 0x03. Select XMODE = 0x32 for nine-bit filtering with broadcast. The primary comparison uses only mask bits set to one.</p>
+<div class="scroll"><table><thead><tr><th>Marked address</th><th>Next byte</th><th>Receive queue</th></tr></thead><tbody>
+<tr><td>0x44</td><td>0x01</td><td>No match. Discard both.</td></tr>
+<tr><td>0x3B</td><td>0x02</td><td>Primary match. Keep only 0x02.</td></tr>
+<tr><td>0x65</td><td>0x03</td><td>Secondary match. Keep only 0x03.</td></tr>
+<tr><td>0xFF</td><td>0x05</td><td>Broadcast. Keep only 0x05.</td></tr>
+</tbody></table></div>
+<h3>Reading the mark</h3><p>For address delivery clear ACTRL.PAYLOAD before entering the mode. RX9.HEAD describes the next entry. RX9.TAKEN follows RXTAKE and belongs to the captured byte.</p>
+<a href="#top">Contents</a></section>
+<section id="page20"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.4   Infrared pulse encoding</h2>
+<figure><img src="../assets/infrared.svg" alt="Figure 3-3    SIR encoding of 0xA6. Labels show logical UART bits. The trace shows the electrical TX output."><figcaption>Figure 3-3    SIR encoding of 0xA6. Labels show logical UART bits. The trace shows the electrical TX output.</figcaption></figure>
+<h3>Pulse width</h3><p>Set IRCTRL = 0 before selecting XMODE = 4. Each zero, including start, produces a high pulse lasting three sample ticks. The trace uses six SCLK cycles out of 32 per bit. Idle and stop remain low.</p>
+<h3>Receiver polarity</h3><p>The receiver expects active-low pulses. For IRCTRL = 0x06 the qualified path requires two consecutive low samples. Verify the optical front end and its polarity. Connecting TX directly to RX does not model optical conversion.</p>
+<h3>Internal loopback</h3><p>IRCTRL.LOOP routes the inverted encoder output internally and holds the TX pin low. Exit the mode before changing IRCTRL.</p>
+<a href="#top">Contents</a></section>
+<section id="page21"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.5   LIN header and frame checks</h2>
+<h3>Subscriber example</h3><p>Program LINCFG = 0x02 in normal mode and then XMODE = 0x08. Watch XSTAT for break, sync and lock. After a valid sync the measured divider takes effect. Read LINDH, LINDL and LINFR before the next sync.</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Example</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>SYNC</td><td>0x55</td><td>Timing is measured across the transitions.</td></tr>
+<tr><td>PID</td><td>0x92</td><td>ID 0x12 with parity bits P1 = 1, P0 = 0.</td></tr>
+<tr><td>DATA</td><td>0x10  0x20</td><td>Two bytes selected by LINCFG.</td></tr>
+<tr><td>CHECK</td><td>0x3D</td><td>Enhanced checksum includes PID.</td></tr>
+</tbody></table></div>
+<h3>Interpreting the result</h3><p>For this example the folded sum is 0xC2. Its complement is 0x3D. A classic checksum excludes PID and gives 0xCF. Diagnostic IDs 0x3C and 0x3D require eight bytes and classic checksum. IDs 0x3E and 0x3F are rejected.</p>
+<h3>Event lifetime</h3><p>Check LINSTAT.PASS and error bits with LINPID. Save the status before writing ones to clear events. A new break or RX flush can abort an active frame. The monitor never schedules network traffic.</p>
+<a href="#top">Contents</a></section>
+<section id="page22"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   Serial modes</small><h2>3.6   Selected enhancements</h2>
+<h3>Independent RTS</h3><p>Use uart_safe_rts_mark. Program RTSMARK_H before RTSMARK. Zero tracks the RX trigger. The maximum is depth minus one.</p>
+<h3>DMA policy</h3><p>Use uart_safe_dma_mode at idle with empty queues. DMASEL = 0 holds requests through acknowledgement. Value 1 updates the requests from queue levels each active clock. A change clears all four requests.</p>
+<h3>Address prefix</h3><p>Enable FIFO and nine-bit mode. Call uart_safe_start9 then uart_safe_data9 under exclusive ownership. Writing TXADDR arms OPTSTAT bit 7. An accepted THR queues a marked address then the first byte. TX flush, mode write or reset cancels a pending prefix. Legacy transmit APIs return UART_BUSY while armed.</p>
+<h3>Always-on receive sampling</h3><p>The main receiver reuses the second SCLK synchronizer stage. Time this path into the gated core. Verify first-frame acquisition at the actual clock ratio, baud error and jitter.</p>
+<a href="#top">Contents</a></section>
+<section id="page23"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   Integration</small><h2>4.1   Driver and fault handling</h2>
+<h3>Driver contract</h3><p>Use the matched uart_safe.h and the three sw/src C files. Provide a byte transfer callback with terminal error reporting, a nonblocking lock and an unlock callback. Share one zero-initialized uart_device. Serialize the interrupt handler, DMA and external producers.</p>
+<h3>Start and recover</h3><p>uart_safe_init checks the hardware at idle before writing. A capability mismatch returns UART_UNSUPPORTED or a verification error. UART_AGAIN means retry when ready. UART_BUSY signals a conflicting access or state. On a failed write check recovery. Use uart_safe_reset and reinitialize before further traffic.</p>
+<h3>Ownership</h3><p>The lock covers a single API call. Keep multi-call sequences exclusive. The legacy uart_port API cannot propagate bus errors. Stop other producers before changing configuration. Use uart_safe_normal to leave extension mode and release the driver.</p>
+<h3>Access boundaries</h3><p>Unimplemented enhancement slots between 0x94 and 0xA0 read zero and ignore valid writes. Missing protocol controls between 0xE4 and 0xF4 reject low-byte writes. Do not probe capabilities by writing reserved locations.</p>
+<h3>Troubleshooting</h3><p>Check both clocks, reset release and access policy first. If TX is silent, check divisor, DLAB, FIFO halt, break and CTS. For missing RX verify line polarity, format, overrun and optional filters.</p>
+<a href="#top">Contents</a></section>
+<section id="page24"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   Integration</small><h2>4.2   Clocks, resets and storage</h2>
+<h3>Clock crossings</h3><p>PCLK and SCLK may be asynchronous. Requests, acknowledgements and interrupt levels use 2 stages. Constrain the 24-bit command and 9-bit response bundles with finite flight times. Resolve every collection in platform.sdc on the target netlist. Never cut all paths between the clocks.</p>
+<h3>Reset domains</h3><p>Either presetn or sresetn low aborts both sides. The requester must withdraw its transfer. Each domain releases after two local rising edges. Verify minimum pulse width, recovery, removal, skew, reset reconvergence and synchronizer reliability in the target implementation.</p>
+<h3>Sleep and test</h3><p>Keep SCLK running. Drive sleep_req, wake_req and test_en synchronous to SCLK. Keep them low during ordinary use. Wait for sleep_ack before relying on clock stop. After wake_pending, clear sleep_req. For first-frame-sensitive traffic wake early. Use a characterized low-latch gate and time both sides.</p>
+<h3>Storage</h3><p>8 abstract 512 x 32 SRAM banks. Bind rtl/leaf.sv to the target synchronous macro and check read latency and collisions. sim/model.sv is for simulation.</p>
+<h3>Power intent</h3><p>constraints/uart.upf describes one powered domain. The integration supplies VDD and VSS. Verify clock gating, IO delays, resets, test mode and power intent for the selected cell library. No physical signoff is implied.</p>
+<a href="#top">Contents</a></section>
+<section id="page25"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   Integration</small><h2>4.3   Destructive memory test</h2>
+<h3>Entry</h3><p>Hold mbist_mode stable through reset release. The controller samples it once on SCLK. Check mbist_active. UART remains in reset and APB accesses return errors during destructive test.</p>
+<h3>Operation</h3><p>Pulse mbist_start synchronously. The March C- sequence issues 5120 memory commands per bank in parallel and drains the final read. Wait for mbist_done after mbist_busy.</p>
+<h3>Diagnostics</h3><p>mbist_failed records failing banks. mbist_row and mbist_step report the first detected mismatch. Reset with mbist_mode low to resume normal operation. A digital fault injection test does not qualify a physical macro.</p>
+<a href="#top">Contents</a></section>
+<section id="page26"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   Integration</small><h2>4.4   Operating limits</h2>
+<h3>Baud error</h3><p>All 3,200 normal receive points per release preset within +/-2% matched the expected data. Extending the sweep to +/-10% produced incorrect data, including errors without status flags. Budget clock error and jitter independently.</p>
+<h3>First frame</h3><p>The wake sweep has 9,216 points per preset. The standard path showed 154 mismatches on RX-start wake at positive offsets from 32,500 to 40,000 ppm. With fast_wake the same grid showed none. Wake early and validate when the first frame matters.</p>
+<h3>Scope</h3><p>These observations cover the published presets and stimuli. Recheck custom configurations, electrical conditions, clocks and external transceivers.</p>
+<h3>Waveform reproducibility</h3><p>The manual generator runs manual_trace.sv against the selected sim.f with Icarus Verilog. timing.json records sampled pins, the bench digest and clock periods. Sample columns are discrete observations before rising edges. They do not measure propagation delays.</p>
+<a href="#top">Contents</a></section>
+<section id="page27"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers</small><h2>5.1   Register overview</h2>
+<h3>Map for this instance</h3><p>The APB target decodes a 256-byte window. This profile implements 68 register names at 64 active offsets. The 4 additional names share addresses selected by the access direction or LCR.DLAB. Each access transfers one byte.</p>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Byte offsets</th><th>Slots</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><a href="#page29">Data path and control</a></td><td>0x00 - 0x40</td><td>17</td><td>Data, format, interrupts, FIFOs</td></tr>
+<tr><td><a href="#page37">Identification and test</a></td><td>0x44 - 0x90</td><td>20</td><td>Device ID, capacity, shadow controls</td></tr>
+<tr><td><a href="#page44">Options and addressing</a></td><td>0x94 - 0xC0</td><td>12</td><td>Flow, DMA, protocol and address</td></tr>
+<tr><td><a href="#page49">Protocol and capabilities</a></td><td>0xC4 - 0xFC</td><td>15</td><td>LIN, direction, filters and options</td></tr>
+</tbody></table></div>
+<h3>Reading the map</h3><p>Select a row to open the corresponding index. Slot counts include inactive addresses listed for this profile. Gaps inside a range are reserved. The index shows reset values, access direction and selection conditions. Select an active register to see its fields.</p>
+<h3>Before the first access</h3><p>Check ID, VERSION and the capability registers against the generated header. With DLAB clear, writing 0x00 queues data in THR and reading 0x00 consumes RBR. With DLAB set, both operations access DLL instead.</p>
+<h3>Polling and side effects</h3><p>Poll FLAGS for room, data and busy status. Reading USR acknowledges busy writes. A read of RXTAKE can consume a character. Serialize accesses that change the divisor bank or update a snapshot.</p>
+<a href="#top">Contents</a></section>
+<section id="page28"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers</small><h2>5.2   Address decoding and access rules</h2>
+<h3>Byte offsets</h3><p>Add the listed offset to the base address exactly once. At base 0x4000_0000 the LCR address is 0x4000_000C. The peripheral takes paddr[7:0]. Decode higher address bits externally. The stride is four bytes, with payload in bits 7 to 0.</p>
+<div class="scroll"><table><thead><tr><th>Offset</th><th>DLAB</th><th>Read</th><th>Write</th></tr></thead><tbody>
+<tr><td>0x00</td><td>0</td><td>RBR</td><td>THR</td></tr>
+<tr><td>0x00</td><td>1</td><td>DLL</td><td>DLL</td></tr>
+<tr><td>0x04</td><td>0</td><td>IER</td><td>IER</td></tr>
+<tr><td>0x04</td><td>1</td><td>DLM</td><td>DLM</td></tr>
+<tr><td>0x08</td><td>0 / 1</td><td>IIR</td><td>FCR</td></tr>
+<tr><td>0x34</td><td>0</td><td>FRAC</td><td>Ignored</td></tr>
+<tr><td>0x34</td><td>1</td><td>FRAC</td><td>FRAC</td></tr>
+</tbody></table></div>
+<h3>Access notation</h3><p>R means read, W means write and RW allows both. A register with mixed fields can include read-only bits. Write only the intended mask to fields cleared by writing a one. RSVD marks reserved bits. Write zero to these bits and ignore them on read.</p>
+<h3>Reset and availability</h3><p>Reset is shown as a byte and as individual bits. A dash indicates no defined reset data. Write-only values represent control state. An inactive slot reads zero and ignores writes. Missing slots are outside the instance map. Use capability bits before accessing optional controls.</p>
+<a href="#top">Contents</a></section>
+<section id="page29"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x00 - 0x40</small><h2>5.3.1   Data path and control index</h2>
+<div class="scroll"><table><thead><tr><th>Offset</th><th>Register</th><th>Function</th><th>I/O</th><th>Reset</th><th>Condition</th></tr></thead><tbody>
+<tr><td>0x00</td><td><a href="#reg-RBR">RBR</a></td><td>Receiver buffer</td><td>R</td><td>n/a</td><td>DLAB=0</td></tr>
+<tr><td>0x00</td><td><a href="#reg-THR">THR</a></td><td>Transmit holding register</td><td>W</td><td>n/a</td><td>DLAB=0</td></tr>
+<tr><td>0x00</td><td><a href="#reg-DLL">DLL</a></td><td>Divisor low byte</td><td>RW</td><td>0x00</td><td>DLAB=1</td></tr>
+<tr><td>0x04</td><td><a href="#reg-DLM">DLM</a></td><td>Divisor high byte</td><td>RW</td><td>0x00</td><td>DLAB=1</td></tr>
+<tr><td>0x04</td><td><a href="#reg-IER">IER</a></td><td>Interrupt enables</td><td>RW</td><td>0x00</td><td>DLAB=0</td></tr>
+<tr><td>0x08</td><td><a href="#reg-IIR">IIR</a></td><td>Interrupt identification</td><td>R</td><td>0x01</td><td>always</td></tr>
+<tr><td>0x08</td><td><a href="#reg-FCR">FCR</a></td><td>FIFO control</td><td>W</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x0C</td><td><a href="#reg-LCR">LCR</a></td><td>Line control</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x10</td><td><a href="#reg-MCR">MCR</a></td><td>Modem control</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x14</td><td><a href="#reg-LSR">LSR</a></td><td>Line status</td><td>R</td><td>0x60</td><td>always</td></tr>
+<tr><td>0x18</td><td><a href="#reg-MSR">MSR</a></td><td>Modem status</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x1C</td><td><a href="#reg-SCR">SCR</a></td><td>Scratch byte</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x20</td><td><a href="#reg-RXTAKE">RXTAKE</a></td><td>Receive status and pop</td><td>R</td><td>0x60</td><td>DLAB=0</td></tr>
+<tr><td>0x24</td><td><a href="#reg-RXDATA">RXDATA</a></td><td>Captured receive byte</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x28</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>Polling status and transmit loss</td><td>RW</td><td>0x07</td><td>always</td></tr>
+<tr><td>0x2C</td><td><a href="#reg-TXCOUNT">TXCOUNT</a></td><td>Transmit count</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x30</td><td><a href="#reg-RXCOUNT">RXCOUNT</a></td><td>Receive count</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x34</td><td><a href="#reg-FRAC">FRAC</a></td><td>Fractional divisor</td><td>RW</td><td>0x00</td><td>write DLAB=1</td></tr>
+<tr><td>0x38</td><td><a href="#reg-FLOW">FLOW</a></td><td>Automatic flow control</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x3C</td><td><a href="#reg-TXMARK">TXMARK</a></td><td>Transmit threshold</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x40</td><td><a href="#reg-RESET">RESET</a></td><td>Software reset key</td><td>W</td><td>n/a</td><td>always</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page30"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x00 - 0x04</small><h2>5.3.2   Data window and divisor latches</h2>
+<h3 id="reg-RBR">RBR   /   0x00   /   R   /   Receiver buffer</h3><p>Reset  n/a   /   Access condition  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>Read and consume the oldest received character.</p>
+<h3 id="reg-THR">THR   /   0x00   /   W   /   Transmit holding register</h3><p>Reset state  n/a   /   Access condition  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>Enqueue a character if space is available. Check FLAGS first.</p>
+<h3 id="reg-DLL">DLL   /   0x00   /   RW   /   Divisor low byte</h3><p>Reset  0x00   /   Access condition  DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DIV_<wbr>LO</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Low divisor byte. A write reloads the counter.</p>
+<h3 id="reg-DLM">DLM   /   0x04   /   RW   /   Divisor high byte</h3><p>Reset  0x00   /   Access condition  DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DIV_<wbr>HI</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>High divisor byte. Program before DLL.</p>
+<h3 id="reg-IER">IER   /   0x04   /   RW   /   Interrupt enables</h3><p>Reset  0x00   /   Access condition  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="1">MS</td>
+<td colspan="1">LINE</td>
+<td colspan="1">TX</td>
+<td colspan="1">RX</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:4]</dd><dd>Reserved.</dd>
+<dt>MS</dt><dd>[3]</dd><dd>Enable modem change interrupts.</dd>
+<dt>LINE</dt><dd>[2]</dd><dd>Enable receive line error interrupts.</dd>
+<dt>TX</dt><dd>[1]</dd><dd>Enable transmit low watermark interrupts.</dd>
+<dt>RX</dt><dd>[0]</dd><dd>Enable receive trigger and timeout interrupts.</dd>
+</dl>
+<p>Enable modem, line, transmit and receive interrupts.</p>
+<a href="#top">Contents</a></section>
+<section id="page31"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x08</small><h2>5.3.3   Interrupt identification and FIFO control</h2>
+<h3 id="reg-IIR">IIR   /   0x08   /   R   /   Interrupt identification</h3><p>Reset  0x01   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="2">FIFO</td>
+<td colspan="2" class="reserved">RSVD</td>
+<td colspan="4">ID</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>FIFO</dt><dd>[7:6]</dd><dd>00 selects the single-character path. 11 indicates FIFO mode.</dd>
+<dt>RSVD</dt><dd>[5:4]</dd><dd>Reserved.</dd>
+<dt>ID</dt><dd>[3:0]</dd><dd>Highest pending cause. A read returning ID = 0x2 acknowledges TX.</dd>
+</dl>
+<p>For example, 0xC2 indicates FIFO mode and a TX interrupt. The read acknowledges TX. Recheck IIR after service. The ID codes below are in descending priority order.</p>
+<div class="scroll"><table><thead><tr><th>0x6</th><th>0x4</th><th>0xC</th><th>0x2</th><th>0x0</th><th>0x7</th><th>0x1</th></tr></thead><tbody>
+<tr><td>Line error</td><td>RX trigger</td><td>RX timeout</td><td>TX low</td><td>Modem</td><td>Busy write</td><td>None</td></tr>
+</tbody></table></div>
+<h3 id="reg-FCR">FCR   /   0x08   /   W   /   FIFO control</h3><p>Reset state  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="2">TRIG</td>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">TXRST</td>
+<td colspan="1">RXRST</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>TRIG</dt><dd>[7:6]</dd><dd>Codes 00, 01, 10 and 11 select 1, 512, 1024, 2046 received characters, respectively.</dd>
+<dt>RSVD</dt><dd>[5:3]</dd><dd>Reserved.</dd>
+<dt>TXRST</dt><dd>[2]</dd><dd>Write 1 to issue a transmit FIFO flush pulse.</dd>
+<dt>RXRST</dt><dd>[1]</dd><dd>Write 1 to issue a receive FIFO flush pulse.</dd>
+<dt>EN</dt><dd>[0]</dd><dd>1 enables both FIFOs. A change of mode flushes both queues.</dd>
+</dl>
+<p>Write 0x07 to enable and clear both queues. To select half capacity without clearing active FIFOs, write 0x81. Read SFCR to verify the setting.</p>
+<a href="#top">Contents</a></section>
+<section id="page32"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x0C - 0x10</small><h2>5.3.4   Line format and modem control</h2>
+<h3 id="reg-LCR">LCR   /   0x0C   /   RW   /   Line control</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">DLAB</td>
+<td colspan="1">BC</td>
+<td colspan="1">SP</td>
+<td colspan="1">EPS</td>
+<td colspan="1">PEN</td>
+<td colspan="1">STOP</td>
+<td colspan="2">DLS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>DLAB</dt><dd>[7]</dd><dd>1 selects the divisor bank. 0 restores the data window.</dd>
+<dt>BC</dt><dd>[6]</dd><dd>1 requests continuous low after the current frame. Clear to release.</dd>
+<dt>SP</dt><dd>[5]</dd><dd>With PEN set, 1 selects fixed parity and 0 selects normal parity.</dd>
+<dt>EPS</dt><dd>[4]</dd><dd>0 selects odd parity or a fixed 1. 1 selects even parity or a fixed 0.</dd>
+<dt>PEN</dt><dd>[3]</dd><dd>1 enables parity generation and checking. 0 disables parity.</dd>
+<dt>STOP</dt><dd>[2]</dd><dd>0 selects one stop bit. 1 selects 1.5 bits for five data bits or two otherwise.</dd>
+<dt>DLS</dt><dd>[1:0]</dd><dd>00, 01, 10 and 11 select 5, 6, 7 and 8 data bits. Use LCR = 0x03 for 8N1.</dd>
+</dl>
+<p>In normal UART mode a busy write can change BC only. Retry at idle and verify the value. Clear DLAB before accessing data.</p>
+<h3 id="reg-MCR">MCR   /   0x10   /   RW   /   Modem control</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">LOOP</td>
+<td colspan="1">OUT2</td>
+<td colspan="1">OUT1</td>
+<td colspan="1">RTS</td>
+<td colspan="1">DTR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:5]</dd><dd>Reserved.</dd>
+<dt>LOOP</dt><dd>[4]</dd><dd>1 routes TX to RX internally and holds uart_tx high in normal UART mode.</dd>
+<dt>OUT2</dt><dd>[3]</dd><dd>1 drives out2_n low. In loopback this bit supplies DCD.</dd>
+<dt>OUT1</dt><dd>[2]</dd><dd>1 drives out1_n low. In loopback this bit supplies RI.</dd>
+<dt>RTS</dt><dd>[1]</dd><dd>1 asserts manual RTS. Automatic RTS overrides this bit. Loopback feeds CTS.</dd>
+<dt>DTR</dt><dd>[0]</dd><dd>1 drives dtr_n low. In loopback this bit supplies DSR.</dd>
+</dl>
+<p>In loopback all four modem outputs stay high. The internal status inputs follow the control bits.</p>
+<a href="#top">Contents</a></section>
+<section id="page33"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x14 - 0x1C</small><h2>5.3.5   Line and modem status</h2>
+<h3 id="reg-LSR">LSR   /   0x14   /   R   /   Line status</h3><p>Reset  0x60   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">RFE</td>
+<td colspan="1">TEMT</td>
+<td colspan="1">THRE</td>
+<td colspan="1">BI</td>
+<td colspan="1">FE</td>
+<td colspan="1">PE</td>
+<td colspan="1">OE</td>
+<td colspan="1">DR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RFE</dt><dd>[7]</dd><dd>In FIFO mode at least one queued character has a line error.</dd>
+<dt>TEMT</dt><dd>[6]</dd><dd>The transmit queue and serial pipeline are idle.</dd>
+<dt>THRE</dt><dd>[5]</dd><dd>The transmit queue is empty. A frame may still be on the wire.</dd>
+<dt>BI</dt><dd>[4]</dd><dd>Break detected for the head character.</dd>
+<dt>FE</dt><dd>[3]</dd><dd>Stop bit error on the head character.</dd>
+<dt>PE</dt><dd>[2]</dd><dd>Parity error on the head character.</dd>
+<dt>OE</dt><dd>[1]</dd><dd>Receive overrun. Incoming data was lost.</dd>
+<dt>DR</dt><dd>[0]</dd><dd>A received character is available.</dd>
+</dl>
+<p>Read line status and clear reported errors.</p>
+<h3 id="reg-MSR">MSR   /   0x18   /   R   /   Modem status</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">DCD</td>
+<td colspan="1">RI</td>
+<td colspan="1">DSR</td>
+<td colspan="1">CTS</td>
+<td colspan="1">DDCD</td>
+<td colspan="1">DRI</td>
+<td colspan="1">DDSR</td>
+<td colspan="1">DCTS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>DCD</dt><dd>[7]</dd><dd>Active carrier detect.</dd>
+<dt>RI</dt><dd>[6]</dd><dd>Active ring indicator.</dd>
+<dt>DSR</dt><dd>[5]</dd><dd>Active data set ready.</dd>
+<dt>CTS</dt><dd>[4]</dd><dd>Clear to send is asserted.</dd>
+<dt>DDCD</dt><dd>[3]</dd><dd>Carrier detect changed.</dd>
+<dt>DRI</dt><dd>[2]</dd><dd>Ring indication changed from asserted to inactive.</dd>
+<dt>DDSR</dt><dd>[1]</dd><dd>Data set ready changed.</dd>
+<dt>DCTS</dt><dd>[0]</dd><dd>Clear to send changed.</dd>
+</dl>
+<p>Current modem inputs and read-to-clear change flags.</p>
+<h3 id="reg-SCR">SCR   /   0x1C   /   RW   /   Scratch byte</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Software scratch byte.</p>
+<a href="#top">Contents</a></section>
+<section id="page34"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x20 - 0x24</small><h2>5.3.6   Receive snapshot</h2>
+<h3 id="reg-RXTAKE">RXTAKE   /   0x20   /   R   /   Receive status and pop</h3><p>Reset  0x60   /   Access condition  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">RFE</td>
+<td colspan="1">TEMT</td>
+<td colspan="1">THRE</td>
+<td colspan="1">BI</td>
+<td colspan="1">FE</td>
+<td colspan="1">PE</td>
+<td colspan="1">OE</td>
+<td colspan="1">DR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RFE</dt><dd>[7]</dd><dd>In FIFO mode at least one queued character has a line error.</dd>
+<dt>TEMT</dt><dd>[6]</dd><dd>The transmit queue and serial pipeline are idle.</dd>
+<dt>THRE</dt><dd>[5]</dd><dd>The transmit queue is empty. A frame may still be on the wire.</dd>
+<dt>BI</dt><dd>[4]</dd><dd>Break detected for the head character.</dd>
+<dt>FE</dt><dd>[3]</dd><dd>Stop bit error on the head character.</dd>
+<dt>PE</dt><dd>[2]</dd><dd>Parity error on the head character.</dd>
+<dt>OE</dt><dd>[1]</dd><dd>Receive overrun. Incoming data was lost.</dd>
+<dt>DR</dt><dd>[0]</dd><dd>A received character is available.</dd>
+</dl>
+<p>Atomically latch the head byte in RXDATA and return status. Acknowledge overrun and timeout.</p>
+<h3 id="reg-RXDATA">RXDATA   /   0x24   /   R   /   Captured receive byte</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Last byte captured by RXTAKE. Reset or RX flush clears the snapshot.</p>
+<a href="#top">Contents</a></section>
+<section id="page35"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x28 - 0x30</small><h2>5.3.7   FIFO status and occupancy</h2>
+<h3 id="reg-FLAGS">FLAGS   /   0x28   /   RW   /   Polling status and transmit loss</h3><p>Reset  0x07   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">BUSY</td>
+<td colspan="1">FIFO</td>
+<td colspan="1">FULLRX</td>
+<td colspan="1">TXLOST</td>
+<td colspan="1">RX</td>
+<td colspan="1">IDLE</td>
+<td colspan="1">EMPTY</td>
+<td colspan="1">ROOM</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>BUSY</dt><dd>[7]</dd><dd>A configuration write to LCR can be blocked. Poll before changing format.</dd>
+<dt>FIFO</dt><dd>[6]</dd><dd>FIFO mode is enabled.</dd>
+<dt>FULLRX</dt><dd>[5]</dd><dd>The receive path cannot accept another character.</dd>
+<dt>TXLOST</dt><dd>[4]</dd><dd>A transmit write was lost. Write 1 to clear. A new loss takes priority.</dd>
+<dt>RX</dt><dd>[3]</dd><dd>At least one received character is available.</dd>
+<dt>IDLE</dt><dd>[2]</dd><dd>The transmit queue and serializer are idle.</dd>
+<dt>EMPTY</dt><dd>[1]</dd><dd>The transmit queue is empty.</dd>
+<dt>ROOM</dt><dd>[0]</dd><dd>The transmit queue can accept a character.</dd>
+</dl>
+<p>Read without acknowledgement. Write one to TXLOST to clear it. New loss wins. BUSY mirrors USR.</p>
+<h3 id="reg-TXCOUNT">TXCOUNT   /   0x2C   /   R   /   Transmit count</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">USED</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Queued TX bytes excluding the shifter. Reading snapshots the high count.</p>
+<h3 id="reg-RXCOUNT">RXCOUNT   /   0x30   /   R   /   Receive count</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">USED</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>RX occupancy. Reading snapshots the high count.</p>
+<a href="#top">Contents</a></section>
+<section id="page36"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Data path and control   /   Byte offsets  0x34 - 0x40</small><h2>5.3.8   Baud, flow and software reset</h2>
+<h3 id="reg-FRAC">FRAC   /   0x34   /   RW   /   Fractional divisor</h3><p>Reset  0x00   /   Access condition  write DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">PART</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Fraction in units of 1/256. Writing reloads the counter and clears residue.</p>
+<h3 id="reg-FLOW">FLOW   /   0x38   /   RW   /   Automatic flow control</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="1">ARTS</td>
+<td colspan="1">ACTS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:2]</dd><dd>Reserved.</dd>
+<dt>ARTS</dt><dd>[1]</dd><dd>1 controls RTS automatically using the receive threshold.</dd>
+<dt>ACTS</dt><dd>[0]</dd><dd>1 requires active CTS to start transmission.</dd>
+</dl>
+<p>Automatic RTS and CTS control. Bypassed during loopback.</p>
+<h3 id="reg-TXMARK">TXMARK   /   0x3C   /   RW   /   Transmit threshold</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">LOW</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>TX low watermark, up to depth minus one. A write commits both bytes.</p>
+<h3 id="reg-RESET">RESET   /   0x40   /   W   /   Software reset key</h3><p>Reset state  n/a   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">KEY</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>Write 0xA5 to abort activity and restore configuration.</p>
+<a href="#top">Contents</a></section>
+<section id="page37"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x44 - 0x90</small><h2>5.4.1   Identification and test index</h2>
+<div class="scroll"><table><thead><tr><th>Offset</th><th>Register</th><th>Function</th><th>I/O</th><th>Reset</th><th>Condition</th></tr></thead><tbody>
+<tr><td>0x44</td><td><a href="#reg-ID">ID</a></td><td>Device identifier</td><td>R</td><td>0x55</td><td>always</td></tr>
+<tr><td>0x48</td><td><a href="#reg-VERSION">VERSION</a></td><td>Register interface version</td><td>R</td><td>0x12</td><td>always</td></tr>
+<tr><td>0x4C</td><td><a href="#reg-CAP">CAP</a></td><td>Base capabilities</td><td>R</td><td>0xFF</td><td>always</td></tr>
+<tr><td>0x50</td><td><a href="#reg-DEPTH">DEPTH</a></td><td>FIFO depth low byte</td><td>R</td><td>0x00</td><td>constant</td></tr>
+<tr><td>0x54</td><td><a href="#reg-DEPTH_H">DEPTH_H</a></td><td>FIFO depth upper bits</td><td>R</td><td>0x08</td><td>constant</td></tr>
+<tr><td>0x58</td><td><a href="#reg-TXCOUNT_H">TXCOUNT_H</a></td><td>Transmit count snapshot</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x5C</td><td><a href="#reg-RXCOUNT_H">RXCOUNT_H</a></td><td>Receive count snapshot</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x60</td><td><a href="#reg-TXMARK_H">TXMARK_H</a></td><td>Transmit threshold upper bits</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x64</td><td><a href="#reg-CAP2">CAP2</a></td><td>Additional capabilities</td><td>R</td><td>0x9F</td><td>constant</td></tr>
+<tr><td>0x68</td><td><a href="#reg-BUSCFG">BUSCFG</a></td><td>Bus width and synchronizers</td><td>R</td><td>0x24</td><td>constant</td></tr>
+<tr><td>0x6C</td><td><a href="#reg-SFCR">SFCR</a></td><td>FIFO control readback</td><td>R</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x70</td><td><a href="#reg-SFEN">SFEN</a></td><td>FIFO enable</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x74</td><td><a href="#reg-STRIG">STRIG</a></td><td>Receive trigger</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x78</td><td><a href="#reg-SBREAK">SBREAK</a></td><td>Transmit break</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x7C</td><td><a href="#reg-USR">USR</a></td><td>Busy status and acknowledgement</td><td>R</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x80</td><td><a href="#reg-SBANK">SBANK</a></td><td>Divisor window selection</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x84</td><td><a href="#reg-SLOOP">SLOOP</a></td><td>Internal loopback</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x88</td><td><a href="#reg-FTEST">FTEST</a></td><td>FIFO test mode</td><td>RW</td><td>0x00</td><td>FIFO_TEST</td></tr>
+<tr><td>0x8C</td><td><a href="#reg-RXIN">RXIN</a></td><td>Receive test injection</td><td>W</td><td>n/a</td><td>FIFO_TEST</td></tr>
+<tr><td>0x90</td><td><a href="#reg-TXOUT">TXOUT</a></td><td>Transmit test readback</td><td>R</td><td>0x00</td><td>FIFO_TEST</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page38"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x44 - 0x4C</small><h2>5.4.2   Device identity and capabilities</h2>
+<h3 id="reg-ID">ID   /   0x44   /   R   /   Device identifier</h3><p>Reset  0x55   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">CODE</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>Device identifier.</p>
+<h3 id="reg-VERSION">VERSION   /   0x48   /   R   /   Register interface version</h3><p>Reset  0x12   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4">MAJOR</td>
+<td colspan="4">MINOR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>MAJOR</dt><dd>[7:4]</dd><dd>Major revision of the register interface.</dd>
+<dt>MINOR</dt><dd>[3:0]</dd><dd>Minor revision of the register interface.</dd>
+</dl>
+<p>Hardware register interface identifier, distinct from the package version.</p>
+<h3 id="reg-CAP">CAP   /   0x4C   /   R   /   Base capabilities</h3><p>Reset  0xFF   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">PEEK</td>
+<td colspan="1">VOTE</td>
+<td colspan="1">DMA</td>
+<td colspan="1">SNAP</td>
+<td colspan="1">RESET</td>
+<td colspan="1">MARK</td>
+<td colspan="1">AUTO</td>
+<td colspan="1">FRAC</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>PEEK</dt><dd>[7]</dd><dd>FLAGS.BUSY supports polling without acknowledgement.</dd>
+<dt>VOTE</dt><dd>[6]</dd><dd>Three-sample receive voting.</dd>
+<dt>DMA</dt><dd>[5]</dd><dd>DMA handshake signals.</dd>
+<dt>SNAP</dt><dd>[4]</dd><dd>RXTAKE and RXDATA support atomic receive snapshots.</dd>
+<dt>RESET</dt><dd>[3]</dd><dd>Software reset using RESET.</dd>
+<dt>MARK</dt><dd>[2]</dd><dd>Programmable transmit watermark.</dd>
+<dt>AUTO</dt><dd>[1]</dd><dd>Automatic modem flow control.</dd>
+<dt>FRAC</dt><dd>[0]</dd><dd>Fractional baud rate divider.</dd>
+</dl>
+<p>Base feature flags. PEEK advertises FLAGS.BUSY.</p>
+<a href="#top">Contents</a></section>
+<section id="page39"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x50 - 0x60</small><h2>5.4.3   Capacity and upper bits</h2>
+<h3 id="reg-DEPTH">DEPTH   /   0x50   /   R   /   FIFO depth low byte</h3><p>Reset  0x00   /   Access condition  constant</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">SIZE</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>FIFO capacity per direction, low byte.</p>
+<h3 id="reg-DEPTH_H">DEPTH_H   /   0x54   /   R   /   FIFO depth upper bits</h3><p>Reset  0x08   /   Access condition  constant</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="4">SIZE</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>FIFO capacity per direction, high nibble.</p>
+<h3 id="reg-TXCOUNT_H">TXCOUNT_H   /   0x58   /   R   /   Transmit count snapshot</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="4">USED</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Latched upper count from the last TXCOUNT read.</p>
+<h3 id="reg-RXCOUNT_H">RXCOUNT_H   /   0x5C   /   R   /   Receive count snapshot</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="4">USED</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Latched upper count from the last RXCOUNT read.</p>
+<h3 id="reg-TXMARK_H">TXMARK_H   /   0x60   /   RW   /   Transmit threshold upper bits</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="5" class="reserved">RSVD</td>
+<td colspan="3">HIGH</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Stage high bits before writing TXMARK. Reads return the active value.</p>
+<a href="#top">Contents</a></section>
+<section id="page40"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x64 - 0x68</small><h2>5.4.4   Bus and peripheral capabilities</h2>
+<h3 id="reg-CAP2">CAP2   /   0x64   /   R   /   Additional capabilities</h3><p>Reset  0x9F   /   Access condition  constant</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">FIFO</td>
+<td colspan="2">DMA_<wbr>RESET</td>
+<td colspan="1">DMA_<wbr>LOW</td>
+<td colspan="1">GATE</td>
+<td colspan="1">SHADOW</td>
+<td colspan="1">TEST</td>
+<td colspan="1">MODEM</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>FIFO</dt><dd>[7]</dd><dd>Transmit and receive FIFOs are present.</dd>
+<dt>DMA_RESET</dt><dd>[6:5]</dd><dd>Reset policy for DMA requests. Code 0 is the default policy.</dd>
+<dt>DMA_LOW</dt><dd>[4]</dd><dd>1 indicates active-low DMA requests.</dd>
+<dt>GATE</dt><dd>[3]</dd><dd>The serial clock supports gating.</dd>
+<dt>SHADOW</dt><dd>[2]</dd><dd>Independent access to selected control fields.</dd>
+<dt>TEST</dt><dd>[1]</dd><dd>FIFO diagnostic mode is available.</dd>
+<dt>MODEM</dt><dd>[0]</dd><dd>Modem control and status are implemented.</dd>
+</dl>
+<p>Additional features and DMA polarity.</p>
+<h3 id="reg-BUSCFG">BUSCFG   /   0x68   /   R   /   Bus width and synchronizers</h3><p>Reset  0x24   /   Access condition  constant</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1" class="reserved">RSVD</td>
+<td colspan="3">STAGES</td>
+<td colspan="4">BYTES</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7]</dd><dd>Reserved.</dd>
+<dt>STAGES</dt><dd>[6:4]</dd><dd>Number of synchronizer stages.</dd>
+<dt>BYTES</dt><dd>[3:0]</dd><dd>Bus width in bytes. The register payload is one byte.</dd>
+</dl>
+<p>Synchronizer depth and APB width in bytes.</p>
+<a href="#top">Contents</a></section>
+<section id="page41"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x6C - 0x78</small><h2>5.4.5   FIFO and break controls</h2>
+<h3 id="reg-SFCR">SFCR   /   0x6C   /   R   /   FIFO control readback</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="2">TRIG</td>
+<td colspan="5" class="reserved">RSVD</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>TRIG</dt><dd>[7:6]</dd><dd>Active RX trigger code. Encoding matches FCR.TRIG.</dd>
+<dt>RSVD</dt><dd>[5:1]</dd><dd>Reserved.</dd>
+<dt>EN</dt><dd>[0]</dd><dd>Current FIFO enable state.</dd>
+</dl>
+<p>Read FIFO enable and RX trigger. Pulse bits read zero.</p>
+<h3 id="reg-SFEN">SFEN   /   0x70   /   RW   /   FIFO enable</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Change FIFO enable. A transition clears both queues.</p>
+<h3 id="reg-STRIG">STRIG   /   0x74   /   RW   /   Receive trigger</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="2">TRIG</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Change only the RX trigger.</p>
+<h3 id="reg-SBREAK">SBREAK   /   0x78   /   RW   /   Transmit break</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">BC</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Set break independently. During TX the change takes effect at frame end.</p>
+<a href="#top">Contents</a></section>
+<section id="page42"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x7C - 0x84</small><h2>5.4.6   Busy status and register banks</h2>
+<h3 id="reg-USR">USR   /   0x7C   /   R   /   Busy status and acknowledgement</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">BUSY</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Reading acknowledges the busy-write interrupt. Poll FLAGS for status.</p>
+<h3 id="reg-SBANK">SBANK   /   0x80   /   RW   /   Divisor window selection</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">DLAB</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Access DLAB independently. A blocked write raises the busy interrupt.</p>
+<h3 id="reg-SLOOP">SLOOP   /   0x84   /   RW   /   Internal loopback</h3><p>Reset  0x00   /   Access condition  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">LOOP</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Change only the loopback bit.</p>
+<a href="#top">Contents</a></section>
+<section id="page43"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Identification and test   /   Byte offsets  0x88 - 0x90</small><h2>5.4.7   FIFO diagnostic access</h2>
+<h3 id="reg-FTEST">FTEST   /   0x88   /   RW   /   FIFO test mode</h3><p>Reset  0x00   /   Access condition  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">KEY</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>With divider off, FIFO enabled and empty, write 0xC3 to enter test. Write zero to exit and flush.</p>
+<h3 id="reg-RXIN">RXIN   /   0x8C   /   W   /   Receive test injection</h3><p>Reset state  n/a   /   Access condition  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>Inject a clean RX byte during FIFO test.</p>
+<h3 id="reg-TXOUT">TXOUT   /   0x90   /   R   /   Transmit test readback</h3><p>Reset  0x00   /   Access condition  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Consume a TX byte during FIFO test. An empty queue reads zero.</p>
+<a href="#top">Contents</a></section>
+<section id="page44"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Options and addressing   /   Byte offsets  0x94 - 0xC0</small><h2>5.5.1   Options and addressing index</h2>
+<div class="scroll"><table><thead><tr><th>Offset</th><th>Register</th><th>Function</th><th>I/O</th><th>Reset</th><th>Condition</th></tr></thead><tbody>
+<tr><td>0x94</td><td><a href="#reg-RTSMARK">RTSMARK</a></td><td>RTS threshold</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x98</td><td><a href="#reg-RTSMARK_H">RTSMARK_H</a></td><td>RTS threshold upper bits</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0x9C</td><td><a href="#reg-DMASEL">DMASEL</a></td><td>DMA request policy</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xA0</td><td><a href="#reg-TXADDR">TXADDR</a></td><td>Automatic address prefix</td><td>RW</td><td>0x00</td><td>NINE</td></tr>
+<tr><td>0xA4</td><td><a href="#reg-HTX">HTX</a></td><td>Pause transmission</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xA8</td><td><a href="#reg-DMASA">DMASA</a></td><td>Software DMA acknowledgement</td><td>W</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xAC</td><td><a href="#reg-XCAP">XCAP</a></td><td>Protocol capabilities</td><td>R</td><td>0x0F</td><td>constant</td></tr>
+<tr><td>0xB0</td><td><a href="#reg-XMODE">XMODE</a></td><td>Serial mode selection</td><td>RW</td><td>0x00</td><td>extension</td></tr>
+<tr><td>0xB4</td><td><a href="#reg-XSTAT">XSTAT</a></td><td>Mode and event status</td><td>RW</td><td>0x00</td><td>extension</td></tr>
+<tr><td>0xB8</td><td><a href="#reg-XADDR">XADDR</a></td><td>Primary address</td><td>RW</td><td>0x00</td><td>NINE</td></tr>
+<tr><td>0xBC</td><td><a href="#reg-TX9">TX9</a></td><td>Marked transmit byte</td><td>W</td><td>n/a</td><td>NINE</td></tr>
+<tr><td>0xC0</td><td><a href="#reg-RX9">RX9</a></td><td>Receive address marks</td><td>R</td><td>0x00</td><td>NINE</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page45"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Options and addressing   /   Byte offsets  0x94 - 0xA0</small><h2>5.5.2   RTS, DMA policy and addressing</h2>
+<h3 id="reg-RTSMARK">RTSMARK   /   0x94   /   RW   /   RTS threshold</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">LOW</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Commit the RTS threshold. Zero follows the RX trigger.</p>
+<h3 id="reg-RTSMARK_H">RTSMARK_H   /   0x98   /   RW   /   RTS threshold upper bits</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="5" class="reserved">RSVD</td>
+<td colspan="3">HIGH</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Stage upper threshold bits. Read back the active value.</p>
+<h3 id="reg-DMASEL">DMASEL   /   0x9C   /   RW   /   DMA request policy</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">LEVEL</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Select held requests (0) or level requests (1).</p>
+<h3 id="reg-TXADDR">TXADDR   /   0xA0   /   RW   /   Automatic address prefix</h3><p>Reset  0x00   /   Access condition  NINE</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">ADDR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Arm an address prefix for the next accepted THR write.</p>
+<a href="#top">Contents</a></section>
+<section id="page46"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Options and addressing   /   Byte offsets  0xA4 - 0xAC</small><h2>5.5.3   Transmit control and protocol capabilities</h2>
+<h3 id="reg-HTX">HTX   /   0xA4   /   RW   /   Pause transmission</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">HALT</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Pause loading the next character in FIFO mode.</p>
+<h3 id="reg-DMASA">DMASA   /   0xA8   /   W   /   Software DMA acknowledgement</h3><p>Reset state  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">ACK</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Write one to acknowledge both DMA directions.</p>
+<h3 id="reg-XCAP">XCAP   /   0xAC   /   R   /   Protocol capabilities</h3><p>Reset  0x0F   /   Access condition  constant</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="1">LIN</td>
+<td colspan="1">SIR</td>
+<td colspan="1">NINE</td>
+<td colspan="1">RS485</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:4]</dd><dd>Reserved.</dd>
+<dt>LIN</dt><dd>[3]</dd><dd>LIN monitoring is available.</dd>
+<dt>SIR</dt><dd>[2]</dd><dd>Infrared pulses are available.</dd>
+<dt>NINE</dt><dd>[1]</dd><dd>Nine-bit addressing is available.</dd>
+<dt>RS485</dt><dd>[0]</dd><dd>RS-485 direction control is available.</dd>
+</dl>
+<p>Compiled serial protocol bitmap.</p>
+<a href="#top">Contents</a></section>
+<section id="page47"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Options and addressing   /   Byte offsets  0xB0 - 0xB4</small><h2>5.5.4   Protocol selection and status</h2>
+<h3 id="reg-XMODE">XMODE   /   0xB0   /   RW   /   Serial mode selection</h3><p>Reset  0x00   /   Access condition  extension</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="2" class="reserved">RSVD</td>
+<td colspan="1">BCAST</td>
+<td colspan="1">FILTER</td>
+<td colspan="1">LIN</td>
+<td colspan="1">SIR</td>
+<td colspan="1">NINE</td>
+<td colspan="1">RS485</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:6]</dd><dd>Reserved.</dd>
+<dt>BCAST</dt><dd>[5]</dd><dd>Enable broadcast matching with FILTER set.</dd>
+<dt>FILTER</dt><dd>[4]</dd><dd>Enable address filtering in nine-bit mode.</dd>
+<dt>LIN</dt><dd>[3]</dd><dd>Select LIN monitoring exclusively.</dd>
+<dt>SIR</dt><dd>[2]</dd><dd>Select infrared signaling exclusively.</dd>
+<dt>NINE</dt><dd>[1]</dd><dd>Enable nine-bit address marks.</dd>
+<dt>RS485</dt><dd>[0]</dd><dd>Enable RS-485 direction control.</dd>
+</dl>
+<p>Select an idle protocol combination. Rejected changes leave the mode intact.</p>
+<h3 id="reg-XSTAT">XSTAT   /   0xB4   /   RW   /   Mode and event status</h3><p>Reset  0x00   /   Access condition  extension</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">LOCK</td>
+<td colspan="1">REJECT</td>
+<td colspan="1">SEARCH</td>
+<td colspan="1">ERROR</td>
+<td colspan="1">SYNC</td>
+<td colspan="1">BREAK</td>
+<td colspan="1">MATCH</td>
+<td colspan="1">DRIVE</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>LOCK</dt><dd>[7]</dd><dd>LIN baud detection is locked.</dd>
+<dt>REJECT</dt><dd>[6]</dd><dd>A configuration change was rejected.</dd>
+<dt>SEARCH</dt><dd>[5]</dd><dd>LIN synchronization search is active.</dd>
+<dt>ERROR</dt><dd>[4]</dd><dd>LIN synchronization error.</dd>
+<dt>SYNC</dt><dd>[3]</dd><dd>A LIN synchronization update occurred.</dd>
+<dt>BREAK</dt><dd>[2]</dd><dd>A LIN break was detected.</dd>
+<dt>MATCH</dt><dd>[1]</dd><dd>The nine-bit address filter has selected this receiver.</dd>
+<dt>DRIVE</dt><dd>[0]</dd><dd>The RS-485 direction controller is driving the bus.</dd>
+</dl>
+<p>Write one to clear REJECT, ERROR, SYNC or BREAK. Other fields are read-only.</p>
+<a href="#top">Contents</a></section>
+<section id="page48"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Options and addressing   /   Byte offsets  0xB8 - 0xC0</small><h2>5.5.5   Nine-bit address and data</h2>
+<h3 id="reg-XADDR">XADDR   /   0xB8   /   RW   /   Primary address</h3><p>Reset  0x00   /   Access condition  NINE</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Local address. Program with extensions inactive.</p>
+<h3 id="reg-TX9">TX9   /   0xBC   /   W   /   Marked transmit byte</h3><p>Reset state  n/a   /   Access condition  NINE</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>Enqueue a marked character. THR sends unmarked characters.</p>
+<h3 id="reg-RX9">RX9   /   0xC0   /   R   /   Receive address marks</h3><p>Reset  0x00   /   Access condition  NINE</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="1">HEAD</td>
+<td colspan="1">TAKEN</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:2]</dd><dd>Reserved.</dd>
+<dt>HEAD</dt><dd>[1]</dd><dd>Mark of the current receive queue head.</dd>
+<dt>TAKEN</dt><dd>[0]</dd><dd>Mark captured by the last RXTAKE read.</dd>
+</dl>
+<p>Read the current head mark and the mark captured by RXTAKE.</p>
+<a href="#top">Contents</a></section>
+<section id="page49"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xC4 - 0xFC</small><h2>5.6.1   Protocol and capabilities index</h2>
+<div class="scroll"><table><thead><tr><th>Offset</th><th>Register</th><th>Function</th><th>I/O</th><th>Reset</th><th>Condition</th></tr></thead><tbody>
+<tr><td>0xC4</td><td><a href="#reg-LINDL">LINDL</a></td><td>Measured divisor low byte</td><td>R</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xC8</td><td><a href="#reg-LINDH">LINDH</a></td><td>Measured divisor high byte</td><td>R</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xCC</td><td><a href="#reg-LINFR">LINFR</a></td><td>Measured fractional divisor</td><td>R</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xD0</td><td><a href="#reg-RSLEAD">RSLEAD</a></td><td>Driver lead interval</td><td>RW</td><td>0x10</td><td>RS485</td></tr>
+<tr><td>0xD4</td><td><a href="#reg-RSTAIL">RSTAIL</a></td><td>Driver hold interval</td><td>RW</td><td>0x10</td><td>RS485</td></tr>
+<tr><td>0xD8</td><td><a href="#reg-LINCFG">LINCFG</a></td><td>Frame length and checksum</td><td>RW</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xDC</td><td><a href="#reg-LINSTAT">LINSTAT</a></td><td>LIN frame events</td><td>RW</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xE0</td><td><a href="#reg-LINPID">LINPID</a></td><td>Protected identifier</td><td>R</td><td>0x00</td><td>LIN</td></tr>
+<tr><td>0xE4</td><td><a href="#reg-XDIR">XDIR</a></td><td>Transceiver direction</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xE8</td><td><a href="#reg-IRCTRL">IRCTRL</a></td><td>Infrared path control</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xEC</td><td><a href="#reg-AMASK">AMASK</a></td><td>Primary address mask</td><td>RW</td><td>0xFF</td><td>always</td></tr>
+<tr><td>0xF0</td><td><a href="#reg-ADDR2">ADDR2</a></td><td>Secondary address</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xF4</td><td><a href="#reg-ACTRL">ACTRL</a></td><td>Address filter control</td><td>RW</td><td>0x00</td><td>always</td></tr>
+<tr><td>0xF8</td><td><a href="#reg-PCAP">PCAP</a></td><td>Interface capabilities</td><td>R</td><td>0x2F</td><td>always</td></tr>
+<tr><td>0xFC</td><td><a href="#reg-OPTSTAT">OPTSTAT</a></td><td>Option capabilities and state</td><td>R</td><td>0x0F</td><td>always</td></tr>
+</tbody></table></div>
+<a href="#top">Contents</a></section>
+<section id="page50"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xC4 - 0xD4</small><h2>5.6.2   LIN rate and RS-485 guards</h2>
+<h3 id="reg-LINDL">LINDL   /   0xC4   /   R   /   Measured divisor low byte</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">LO</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Measured divisor, low byte.</p>
+<h3 id="reg-LINDH">LINDH   /   0xC8   /   R   /   Measured divisor high byte</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">HI</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Measured divisor, high byte.</p>
+<h3 id="reg-LINFR">LINFR   /   0xCC   /   R   /   Measured fractional divisor</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">FRAC</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Measured fractional divisor in units of 1/256.</p>
+<h3 id="reg-RSLEAD">RSLEAD   /   0xD0   /   RW   /   Driver lead interval</h3><p>Reset  0x10   /   Access condition  RS485</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">TICKS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Lead interval in sample ticks, 1 to 255. Configure before enabling the mode.</p>
+<h3 id="reg-RSTAIL">RSTAIL   /   0xD4   /   RW   /   Driver hold interval</h3><p>Reset  0x10   /   Access condition  RS485</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">TICKS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Trailing guard in sample ticks, 1 to 255.</p>
+<a href="#top">Contents</a></section>
+<section id="page51"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xD8 - 0xE0</small><h2>5.6.3   LIN frame monitoring</h2>
+<h3 id="reg-LINCFG">LINCFG   /   0xD8   /   RW   /   Frame length and checksum</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:72.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">CLASSIC</td>
+<td colspan="4">LEN</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:5]</dd><dd>Reserved.</dd>
+<dt>CLASSIC</dt><dd>[4]</dd><dd>1 selects classic checksum. Diagnostic identifiers always use classic checksum.</dd>
+<dt>LEN</dt><dd>[3:0]</dd><dd>0 disables monitoring. Values 1 through 8 select the payload length in bytes.</dd>
+</dl>
+<p>Select zero to disable or 1 to 8 data bytes. Diagnostics use classic checksum.</p>
+<h3 id="reg-LINSTAT">LINSTAT   /   0xDC   /   RW   /   LIN frame events</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:72.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">ACTIVE</td>
+<td colspan="1">TIMEOUT</td>
+<td colspan="1">LOST</td>
+<td colspan="1">ABORT</td>
+<td colspan="1">LINE</td>
+<td colspan="1">SUMERR</td>
+<td colspan="1">PIDERR</td>
+<td colspan="1">PASS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>ACTIVE</dt><dd>[7]</dd><dd>The receiver is monitoring a frame.</dd>
+<dt>TIMEOUT</dt><dd>[6]</dd><dd>Frame reception timed out.</dd>
+<dt>LOST</dt><dd>[5]</dd><dd>Receive data was lost.</dd>
+<dt>ABORT</dt><dd>[4]</dd><dd>Frame reception was interrupted.</dd>
+<dt>LINE</dt><dd>[3]</dd><dd>A line error occurred.</dd>
+<dt>SUMERR</dt><dd>[2]</dd><dd>Checksum mismatch.</dd>
+<dt>PIDERR</dt><dd>[1]</dd><dd>Protected identifier parity mismatch.</dd>
+<dt>PASS</dt><dd>[0]</dd><dd>Frame verification succeeded.</dd>
+</dl>
+<p>ACTIVE is read-only. Write one to clear events. New events win.</p>
+<h3 id="reg-LINPID">LINPID   /   0xE0   /   R   /   Protected identifier</h3><p>Reset  0x00   /   Access condition  LIN</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">PID</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Last received protected identifier. Check status before using.</p>
+<a href="#top">Contents</a></section>
+<section id="page52"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xE4 - 0xE8</small><h2>5.6.4   Direction and infrared control</h2>
+<h3 id="reg-XDIR">XDIR   /   0xE4   /   RW   /   Transceiver direction</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="5" class="reserved">RSVD</td>
+<td colspan="3">MODE</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Direction override, RTS tracking or automatic duplex. Busy writes fail.</p>
+<h3 id="reg-IRCTRL">IRCTRL   /   0xE8   /   RW   /   Infrared path control</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="3">MINUS1</td>
+<td colspan="1">LP</td>
+<td colspan="1">LOOP</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:5]</dd><dd>Reserved.</dd>
+<dt>MINUS1</dt><dd>[4:2]</dd><dd>Minimum consecutive low sample count minus one.</dd>
+<dt>LP</dt><dd>[1]</dd><dd>Enable low pulse qualification on the external receiver.</dd>
+<dt>LOOP</dt><dd>[0]</dd><dd>Select internal infrared loopback.</dd>
+</dl>
+<p>Optical path, pulse qualification and loopback.</p>
+<a href="#top">Contents</a></section>
+<section id="page53"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xEC - 0xF4</small><h2>5.6.5   Address filtering</h2>
+<h3 id="reg-AMASK">AMASK   /   0xEC   /   RW   /   Primary address mask</h3><p>Reset  0xFF   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">MASK</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>Primary address comparison mask. A set bit participates in matching.</p>
+<h3 id="reg-ADDR2">ADDR2   /   0xF0   /   RW   /   Secondary address</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="8">ADDR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Secondary exact address.</p>
+<h3 id="reg-ACTRL">ACTRL   /   0xF4   /   RW   /   Address filter control</h3><p>Reset  0x00   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:72.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="1">PAYLOAD</td>
+<td colspan="1">SECOND</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:2]</dd><dd>Reserved.</dd>
+<dt>PAYLOAD</dt><dd>[1]</dd><dd>Suppress a matched address and queue the payload only.</dd>
+<dt>SECOND</dt><dd>[0]</dd><dd>Enable the secondary exact address comparison.</dd>
+</dl>
+<p>Secondary address and payload-only controls.</p>
+<a href="#top">Contents</a></section>
+<section id="page54"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>05   Registers   /   Protocol and capabilities   /   Byte offsets  0xF8 - 0xFC</small><h2>5.6.6   Interface and option discovery</h2>
+<h3 id="reg-PCAP">PCAP   /   0xF8   /   R   /   Interface capabilities</h3><p>Reset  0x2F   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="2" class="reserved">RSVD</td>
+<td colspan="2">PROTECT</td>
+<td colspan="1">WAIT</td>
+<td colspan="1">FILTER</td>
+<td colspan="1">IR</td>
+<td colspan="1">DIR</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:6]</dd><dd>Reserved.</dd>
+<dt>PROTECT</dt><dd>[5:4]</dd><dd>0 accepts all, 1 requires privileged data, 2 requires secure privileged data.</dd>
+<dt>WAIT</dt><dd>[3]</dd><dd>Resource waits are enabled.</dd>
+<dt>FILTER</dt><dd>[2]</dd><dd>Nine-bit address filtering is available.</dd>
+<dt>IR</dt><dd>[1]</dd><dd>The infrared interface is present.</dd>
+<dt>DIR</dt><dd>[0]</dd><dd>RS-485 direction pins are supported.</dd>
+</dl>
+<p>Compiled protection, wait and interface capabilities.</p>
+<h3 id="reg-OPTSTAT">OPTSTAT   /   0xFC   /   R   /   Option capabilities and state</h3><p>Reset  0x0F   /   Access condition  always</p>
+<div class="scroll"><table class="fields" style="min-width:112.0ch"><thead><tr>
+<th scope="row">Bit</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">Field</th>
+<td colspan="1">ARMED</td>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">FAST_<wbr>WAKE</td>
+<td colspan="1">AUTO_<wbr>ADDRESS</td>
+<td colspan="1">DMA_<wbr>MODES</td>
+<td colspan="1">INDEPENDENT_<wbr>RTS</td>
+</tr><tr class="reset"><th scope="row">Reset</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>ARMED</dt><dd>[7]</dd><dd>A transmit address prefix is pending.</dd>
+<dt>RSVD</dt><dd>[6:4]</dd><dd>Reserved.</dd>
+<dt>FAST_WAKE</dt><dd>[3]</dd><dd>Fast wake sampling is implemented.</dd>
+<dt>AUTO_ADDRESS</dt><dd>[2]</dd><dd>Automatic address prefix insertion is available.</dd>
+<dt>DMA_MODES</dt><dd>[1]</dd><dd>DMA request mode is selectable.</dd>
+<dt>INDEPENDENT_RTS</dt><dd>[0]</dd><dd>The RTS threshold is independently programmable.</dd>
+</dl>
+<p>Compiled options in bits 3 to 0. Bit 7 reports a pending prefix when fitted.</p>
+<a href="#top">Contents</a></section>
+</article></main></html>

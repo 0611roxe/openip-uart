@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 146" width="1000" height="292" font-family="Arial,sans-serif">
+<text x="10.00" y="18.00" font-size="9" font-weight="700" fill="#615B56">SCLK sample</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="105.00,24.00 105.00,136.00"/>
+<text x="123.81" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">0</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="147.22,24.00 147.22,136.00"/>
+<text x="166.03" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">1</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="189.44,24.00 189.44,136.00"/>
+<text x="208.26" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">2</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="231.67,24.00 231.67,136.00"/>
+<text x="250.48" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">3</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="273.89,24.00 273.89,136.00"/>
+<text x="292.70" y="18.00" font-size="8.5" font-weight="700" fill="#A63D00">4</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="316.11,24.00 316.11,136.00"/>
+<text x="334.92" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">5</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="358.33,24.00 358.33,136.00"/>
+<text x="377.14" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">6</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="400.56,24.00 400.56,136.00"/>
+<text x="419.37" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">7</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="442.78,24.00 442.78,136.00"/>
+<text x="461.59" y="18.00" font-size="8.5" font-weight="400" fill="#615B56">8</text>
+<polyline fill="none" stroke="#D9D7D3" stroke-width="0.6" points="485.00,24.00 485.00,136.00"/>
+<text x="10.00" y="44.00" font-size="9" font-weight="700" fill="#272421">sleep_req</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,48.00 147.22,48.00 147.22,34.00 400.56,34.00 400.56,48.00 485.00,48.00"/>
+<text x="10.00" y="69.00" font-size="9" font-weight="700" fill="#272421">sleep_ack</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,73.00 189.44,73.00 189.44,59.00 316.11,59.00 316.11,73.00 485.00,73.00"/>
+<text x="10.00" y="94.00" font-size="9" font-weight="700" fill="#272421">wake_req</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,98.00 273.89,98.00 273.89,84.00 316.11,84.00 316.11,98.00 485.00,98.00"/>
+<text x="10.00" y="119.00" font-size="9" font-weight="700" fill="#272421">wake_pending</text>
+<polyline fill="none" stroke="#272421" stroke-width="1.2" points="105.00,123.00 316.11,123.00 316.11,109.00 442.78,109.00 442.78,123.00 485.00,123.00"/>
+<polyline fill="none" stroke="#A63D00" stroke-width="0.8" points="273.89,24.00 316.11,24.00 316.11,136.00 273.89,136.00 273.89,24.00"/>
+</svg>

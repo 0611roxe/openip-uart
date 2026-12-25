@@ -1,0 +1,1273 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenIP UART 使用手册 | basic</title><style>
+:root{--ink:#272421;--tone:#a63d00;--rule:#e6dbd2;--accent:#ff710d;--pale:#fff0e5}
+body{margin:0;color:var(--ink);background:#f7f5f3;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:292px minmax(0,1fr);gap:18px}
+header,nav,section{padding:clamp(18px,3vw,38px);background:white}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;border-bottom:3px solid var(--accent)}
+.logo{width:52px;height:52px;flex:none}h1{font-size:clamp(23px,3vw,32px);line-height:1.25;margin:0 0 8px}
+header small{display:block;overflow-wrap:anywhere}.links{margin-left:auto}a{color:var(--tone);text-underline-offset:3px}
+nav{position:sticky;top:0;max-height:100vh;overflow:auto;padding:20px;box-sizing:border-box}
+nav a{font-size:14px;display:block;text-decoration:none;padding:5px 0 5px 14px}
+summary{cursor:pointer;font-weight:600;line-height:1.45;padding:10px 0}
+summary::marker{color:var(--accent)}nav>details{border-top:1px solid var(--rule)}
+nav details details{margin-left:14px;font-size:14px}nav a:hover,summary:hover{color:var(--tone);background:var(--pale)}
+nav b{display:block;padding-bottom:14px}section{margin:0 0 18px}h2{margin:10px 0 24px;line-height:1.25}
+small,h3{color:var(--tone);font-weight:650}h3{margin:1.6em 0 .4em;scroll-margin-top:12px}
+section:target{box-shadow:inset 4px 0 var(--accent)}h3:target{background:var(--pale)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px}
+table:not(.fields){border-block:1px solid #615b56}
+table:not(.fields) th{border-bottom:1px solid #615b56}table:not(.fields) tbody tr+tr{border-top:1px solid var(--rule)}
+figure{margin:20px 0}.caption{font-weight:600}
+figure img{width:100%;height:auto}figcaption{color:#615b56;font-size:14px}.scroll{overflow-x:auto}
+.fields{table-layout:fixed;font:13px/1.4 monospace;break-inside:avoid}
+.fields thead,.fields tbody tr{background:transparent}
+.fields .reset td{color:#615b56;font-weight:400}
+.bits{display:grid;grid-template-columns:max-content max-content 1fr;gap:8px 16px;font-size:14px}
+.bits dt{font-family:monospace;font-weight:bold;overflow-wrap:anywhere}.bits dd{margin:0}.bits dd:nth-of-type(odd){color:#615b56}
+.fields th,.fields td{text-align:center;padding:6px 3px}
+.fields th,.fields .reserved{color:#615b56;font-weight:400}
+.fields th[scope=row]{width:7ch;text-align:left}
+.fields td{border:1px solid #928B84;font-weight:700}
+.print-logo{display:none}
+@media(max-width:520px){.bits{gap:10px;grid-template-columns:minmax(0,9ch) auto 1fr;font-size:13px}.fields{font-size:12px}.fields td{padding-inline:2px}}
+@media(max-width:860px){main{display:block}header{flex-wrap:wrap}.links{margin-left:0}section{margin-top:15px}nav{position:static;max-height:45vh}}
+@media print{body{background:white}main{display:block}section{break-before:page}nav,.links{display:none}
+header{padding:40px 0}.print-logo{display:block;width:36px;margin-bottom:18px}}
+</style><main id="top"><header>
+<img class="logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><div><h1>OpenIP UART 使用手册</h1><small>basic   /   1.0   /   a166d5bc36ae8165</small></div>
+<div class="links"><a href="Databook.zh-CN.pdf">PDF</a> · <a href="Databook.zh-CN.md">Markdown</a> · <a href="Databook.html">English</a> · <a href="timing.json">波形采样数据</a></div></header>
+<nav><b>目录</b>
+<details><summary>01   架构与接口</summary>
+<a href="#page3">1.1   实例概览</a>
+<a href="#page4">1.2   端口与总线访问</a>
+<details><summary>引脚参考</summary>
+<a href="#page5">1.3.1   总线、时钟与复位引脚</a>
+<a href="#page6">1.3.2   串行数据与调制解调器引脚</a>
+<a href="#page7">1.3.3   DMA 与休眠握手引脚</a>
+</details>
+<a href="#page8">1.4   APB 读访问与错误响应</a>
+</details>
+<details><summary>02   配置与收发</summary>
+<a href="#page9">2.1   串口初始化与配置时序</a>
+<a href="#page10">2.2   首次传输与重新配置</a>
+<a href="#page11">2.3   串行帧与波特率计算</a>
+<a href="#page12">2.4   中断、流控与 DMA</a>
+<a href="#page13">2.5   中断服务与错误恢复</a>
+<a href="#page14">2.6   接收 DMA 握手</a>
+<a href="#page15">2.7   休眠进入与主动唤醒</a>
+</details>
+<details><summary>03   驱动与集成</summary>
+<a href="#page16">3.1   驱动与故障处理</a>
+<a href="#page17">3.2   时钟、复位与存储</a>
+<a href="#page18">3.3   工作边界</a>
+</details>
+<details><summary>04   寄存器</summary>
+<a href="#page19">4.1   寄存器总览</a>
+<a href="#page20">4.2   地址译码与读写规则</a>
+<details><summary>数据通路与控制</summary>
+<a href="#page21">4.3.1   数据通路与控制索引</a>
+<a href="#page22">4.3.2   收发数据窗口与整数分频</a>
+<a href="#page23">4.3.3   中断识别与队列控制</a>
+<a href="#page24">4.3.4   帧格式与调制解调器控制</a>
+<a href="#page25">4.3.5   线路与调制解调器状态</a>
+<a href="#page26">4.3.6   接收快照与字符状态</a>
+<a href="#page27">4.3.7   队列状态与占用量</a>
+<a href="#page28">4.3.8   分频微调、流控与软复位</a>
+</details>
+<details><summary>标识与测试</summary>
+<a href="#page29">4.4.1   标识与测试索引</a>
+<a href="#page30">4.4.2   器件标识与基本能力</a>
+<a href="#page31">4.4.3   容量与计数高位</a>
+<a href="#page32">4.4.4   总线与外设能力</a>
+<a href="#page33">4.4.5   队列控制与持续低电平</a>
+<a href="#page34">4.4.6   忙状态、窗口切换与回环</a>
+<a href="#page35">4.4.7   队列诊断与测试入口</a>
+</details>
+<details><summary>可选功能与寻址</summary>
+<a href="#page36">4.5.1   可选功能与寻址索引</a>
+<a href="#page37">4.5.2   发送控制与协议能力</a>
+</details>
+<details><summary>协议与能力</summary>
+<a href="#page38">4.6.1   协议与能力索引</a>
+<a href="#page39">4.6.2   接口能力与可选特性识别</a>
+</details>
+<a href="#page40">4.7   未启用的寄存器槽位</a>
+</details>
+</nav><article>
+<section id="page3"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口</small><h2>1.1   实例概览</h2>
+<h3>硬件配置</h3><p>basic 采用 32 位 APB4 接口，PCLK 与 SCLK 相互独立。收发 FIFO 深度均为 128 个字符。复位后默认为单字符模式。使用队列前需通过 FCR 启用 FIFO。</p>
+<h3>实例识别</h3><p>顶层为 uart_platform。XCAP 为 0x00，PCAP 为 0x28，可选功能掩码为 0x00。VERSION = 0x12 表示寄存器接口版本。发布包版本为 1.0。</p>
+<h3>协议与选项</h3><p>无。复位后协议扩展均未启用。唤醒采样通路在生成时确定。</p>
+<h3>设计文件</h3><p>在实例目录下用 files.f 综合，用 sim.f 仿真。out/ipxact 包含组件与 APB4 描述。C11 驱动位于 sw/include 和 sw/src。寄存器定义见 spec/registers.json。</p>
+<h3>集成范围</h3><p>本核提供数字逻辑。外部需提供收发器、引脚逻辑、门控时钟实现、复位分发和目标时序约束。使用前请验证选定配置。</p>
+<figure><img src="../assets/architecture-128.svg" alt="图 1-1    数据通路与时钟域。箭头表示控制与数据的逻辑方向。"><figcaption>图 1-1    数据通路与时钟域。箭头表示控制与数据的逻辑方向。</figcaption></figure>
+<a href="#top">目录</a></section>
+<section id="page4"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口</small><h2>1.2   端口与总线访问</h2>
+<h3>APB4 从接口</h3><p>建立阶段拉高 psel 并给出地址与控制信号，访问阶段拉高 penable。保持 paddr[7:0]、pwrite、pwdata[31:0]、pstrb[3:0] 和 pprot[2:0] 稳定，直到采样到 pready。完成时采样 prdata[31:0] 和 pslverr。桥只允许一个未完成的访问。</p>
+<h3>字节通道</h3><p>寄存器位于对齐字的最低字节。读时 PSTRB 为零，写时使用 0x1。只选高字节无效。非对齐访问、保护属性错误、带选通的读和受锁定的写会报错。失败的访问不会修改寄存器。</p>
+<h3>保护与等待</h3><p>当前策略为 2。策略 0 允许所有属性，1 允许特权数据（1 或 3），2 允许安全特权数据（1）。资源等待上限为 8 个 SCLK 周期，零表示关闭等待。跨时钟桥另有同步延迟。</p>
+<h3>串口与调制解调器</h3><p>uart_rx 为异步输入。uart_tx 空闲时为高。cts_n、dsr_n、ri_n 和 dcd_n 低有效，未使用时接高。输出包括 rts_n、dtr_n、out1_n 和 out2_n。irq 在 PCLK 域高有效。baud_tick、tx_idle 和 rx_idle 来自串行时钟域。</p>
+<h3>方向控制</h3><p>rs485_de 高有效，rs485_re_n 低有效。未配置 RS-485 时两者固定为低。两引脚用于控制外部收发器。</p>
+<a href="#top">目录</a></section>
+<section id="page5"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口   /   引脚参考</small><h2>1.3.1   总线、时钟与复位引脚</h2>
+<div class="scroll"><table><thead><tr><th>端口</th><th>方向</th><th>时钟域</th><th>功能与连接要求</th></tr></thead><tbody>
+<tr><td>pclk</td><td>输入</td><td>PCLK</td><td>上升沿采样 APB 信号。</td></tr>
+<tr><td>sclk</td><td>输入</td><td>SCLK</td><td>串行参考时钟。休眠时保持运行。</td></tr>
+<tr><td>presetn</td><td>输入</td><td>Async</td><td>任一路拉低均中止两侧操作。各域同步释放。</td></tr>
+<tr><td>sresetn</td><td>输入</td><td>Async</td><td>任一路拉低均中止两侧操作。各域同步释放。</td></tr>
+<tr><td>psel</td><td>输入</td><td>PCLK</td><td>建立和访问阶段均选中目标。</td></tr>
+<tr><td>penable</td><td>输入</td><td>PCLK</td><td>建立阶段为低，访问和等待期间为高。</td></tr>
+<tr><td>pwrite</td><td>输入</td><td>PCLK</td><td>高为写，低为读。</td></tr>
+<tr><td>paddr[7:0]</td><td>输入</td><td>PCLK</td><td>相对于外设基地址的字节偏移。</td></tr>
+<tr><td>pstrb[3:0]</td><td>输入</td><td>PCLK</td><td>写字节使能。写入时选通最低字节。</td></tr>
+<tr><td>pprot[2:0]</td><td>输入</td><td>PCLK</td><td>访问属性。值 1 适用于全部策略。</td></tr>
+<tr><td>pwdata[31:0]</td><td>输入</td><td>PCLK</td><td>写数据位于低八位。</td></tr>
+<tr><td>prdata[31:0]</td><td>输出</td><td>PCLK</td><td>成功完成时读出数据，其余时间为零。</td></tr>
+<tr><td>pready</td><td>输出</td><td>PCLK</td><td>有效访问的最后一拍置高。</td></tr>
+<tr><td>pslverr</td><td>输出</td><td>PCLK</td><td>随 PREADY 采样。丢弃失败的读数据。</td></tr>
+<tr><td>irq</td><td>输出</td><td>PCLK</td><td>高有效，已同步的中断电平。</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page6"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口   /   引脚参考</small><h2>1.3.2   串行数据与调制解调器引脚</h2>
+<div class="scroll"><table><thead><tr><th>端口</th><th>方向</th><th>时钟域</th><th>功能与连接要求</th></tr></thead><tbody>
+<tr><td>uart_rx</td><td>输入</td><td>Async</td><td>空闲为高。接线路接收器，未用时接高。</td></tr>
+<tr><td>uart_tx</td><td>输出</td><td>SCLK</td><td>普通串行模式空闲为高。</td></tr>
+<tr><td>baud_tick</td><td>输出</td><td>SCLK</td><td>采样使能。请勿当作独立时钟。</td></tr>
+<tr><td>tx_idle</td><td>输出</td><td>SCLK</td><td>供电源管理使用的静默指示。</td></tr>
+<tr><td>rx_idle</td><td>输出</td><td>SCLK</td><td>供电源管理使用的静默指示。</td></tr>
+<tr><td>cts_n</td><td>输入</td><td>Async</td><td>低有效。自动 CTS 控制发送许可。</td></tr>
+<tr><td>dsr_n</td><td>输入</td><td>Async</td><td>数据设备就绪。未用时接高。</td></tr>
+<tr><td>ri_n</td><td>输入</td><td>Async</td><td>振铃指示。未用时接高。</td></tr>
+<tr><td>dcd_n</td><td>输入</td><td>Async</td><td>载波检测。未用时接高。</td></tr>
+<tr><td>rts_n</td><td>输出</td><td>SCLK</td><td>请求发送或自动接收流控。</td></tr>
+<tr><td>dtr_n</td><td>输出</td><td>SCLK</td><td>数据终端就绪，低有效。</td></tr>
+<tr><td>out1_n</td><td>输出</td><td>SCLK</td><td>辅助输出，低有效。</td></tr>
+<tr><td>out2_n</td><td>输出</td><td>SCLK</td><td>辅助输出，低有效。</td></tr>
+<tr><td>rs485_de</td><td>输出</td><td>SCLK</td><td>外部驱动使能。未配置时固定为低。</td></tr>
+<tr><td>rs485_re_n</td><td>输出</td><td>SCLK</td><td>接收使能，低有效。未配置时固定为低。</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page7"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口   /   引脚参考</small><h2>1.3.3   DMA 与休眠握手引脚</h2>
+<div class="scroll"><table><thead><tr><th>端口</th><th>方向</th><th>时钟域</th><th>功能与连接要求</th></tr></thead><tbody>
+<tr><td>dma_tx_req_n</td><td>输出</td><td>SCLK</td><td>发送占用量达到低水位条件。</td></tr>
+<tr><td>dma_tx_single_n</td><td>输出</td><td>SCLK</td><td>发送队列有空位。</td></tr>
+<tr><td>dma_rx_req_n</td><td>输出</td><td>SCLK</td><td>接收占用量达到触发门限。</td></tr>
+<tr><td>dma_rx_single_n</td><td>输出</td><td>SCLK</td><td>至少有一个字符可读。</td></tr>
+<tr><td>dma_tx_ack_n</td><td>输入</td><td>SCLK</td><td>服务完成后拉低。未使用时接高。</td></tr>
+<tr><td>dma_rx_ack_n</td><td>输入</td><td>SCLK</td><td>服务完成后拉低。未使用时接高。</td></tr>
+<tr><td>sleep_req</td><td>输入</td><td>SCLK</td><td>请求内部时钟门控。未用时接低。</td></tr>
+<tr><td>sleep_ack</td><td>输出</td><td>SCLK</td><td>控制器已接受休眠请求。</td></tr>
+<tr><td>wake_req</td><td>输入</td><td>SCLK</td><td>主动拉高提前唤醒。未用时接低。</td></tr>
+<tr><td>wake_pending</td><td>输出</td><td>SCLK</td><td>发生唤醒。撤销 sleep_req 后清除。</td></tr>
+<tr><td>test_en</td><td>输入</td><td>SCLK</td><td>强制打开时钟门。正常运行保持为低。</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page8"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>01   架构与接口</small><h2>1.4   APB 读访问与错误响应</h2>
+<h3>读图方法</h3><p>仿真中 PCLK 与 SCLK 均为 100 MHz，上升沿对齐。每列表示上升沿前的采样值。第 1 拍建立访问，第 2 至 10 拍等待，第 11 拍同时采样 PREADY、PSLVERR 和读数据。其他时钟比下等待拍数会变化。</p>
+<figure><img src="../assets/read.svg" alt="图 1-2    对齐读取。PPROT = 1、PSTRB = 0 时读取 0x44 的 ID，结果为 0x55。"><figcaption>图 1-2    对齐读取。PPROT = 1、PSTRB = 0 时读取 0x44 的 ID，结果为 0x55。</figcaption></figure>
+<figure><img src="../assets/fault.svg" alt="图 1-3    访问属性不变，字节偏移改为未对齐的 0x45。完成拍 PSLVERR 为高，读数据无效。"><figcaption>图 1-3    访问属性不变，字节偏移改为未对齐的 0x45。完成拍 PSLVERR 为高，读数据无效。</figcaption></figure>
+<a href="#top">目录</a></section>
+<section id="page9"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.1   串口初始化与配置时序</h2>
+<h3>初始条件</h3><p>两路时钟稳定运行后释放复位。本例采用 100 MHz 串行时钟，目标波特率为 115200，帧格式为 8N1。配置期间，线路应保持空闲，DMA 应暂停，仅允许初始化程序访问串口。</p>
+<h3>APB4 访问要求</h3><p>PPROT 固定为 1。读访问须将 PSTRB 设为 0，写访问设为 1。PSEL、PENABLE 和 PREADY 同时为高时采样 PSLVERR。总线报错、轮询超时或回读不符时，应终止配置。</p>
+<p class="caption">表 2-1    115200 波特、8N1 模式下的初始化访问序列</p>
+<div class="scroll"><table><thead><tr><th>序号</th><th>操作</th><th>寄存器</th><th>字节偏移</th><th>数据或条件</th><th>功能说明</th></tr></thead><tbody>
+<tr><td>1</td><td>读</td><td><a href="#reg-ID">ID</a></td><td>0x44</td><td>0x55</td><td>核对器件标识。</td></tr>
+<tr><td>2</td><td>轮询</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>BUSY = 0</td><td>在超时前确认串口空闲。</td></tr>
+<tr><td>3</td><td>写</td><td><a href="#reg-IER">IER</a></td><td>0x04</td><td>0x00</td><td>在 DLAB 为 0 时屏蔽常规中断。</td></tr>
+<tr><td>4</td><td>写</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x83</td><td>选择 8N1，打开分频窗口。</td></tr>
+<tr><td>5</td><td>读</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x83</td><td>确认分频窗口已打开。</td></tr>
+<tr><td>6</td><td>写</td><td><a href="#reg-DLM">DLM</a></td><td>0x04</td><td>0x00</td><td>写入整数分频值高字节。</td></tr>
+<tr><td>7</td><td>写</td><td><a href="#reg-DLL">DLL</a></td><td>0x00</td><td>0x36</td><td>写入低字节，整数分频值为 54。</td></tr>
+<tr><td>8</td><td>写</td><td><a href="#reg-FRAC">FRAC</a></td><td>0x34</td><td>0x41</td><td>设置小数分频值为 65/256。</td></tr>
+<tr><td>9</td><td>读</td><td><a href="#reg-DLM">DLM</a></td><td>0x04</td><td>0x00</td><td>校验整数分频值高字节。</td></tr>
+<tr><td>10</td><td>读</td><td><a href="#reg-DLL">DLL</a></td><td>0x00</td><td>0x36</td><td>校验整数分频值低字节。</td></tr>
+<tr><td>11</td><td>读</td><td><a href="#reg-FRAC">FRAC</a></td><td>0x34</td><td>0x41</td><td>校验小数分频值。</td></tr>
+<tr><td>12</td><td>写</td><td><a href="#reg-FCR">FCR</a></td><td>0x08</td><td>0x07</td><td>启用并清空收发 FIFO。</td></tr>
+<tr><td>13</td><td>读</td><td><a href="#reg-SFCR">SFCR</a></td><td>0x6C</td><td>0x01</td><td>核对 FIFO 使能位和触发门限编码。</td></tr>
+<tr><td>14</td><td>写</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x03</td><td>清除 DLAB，恢复数据窗口。</td></tr>
+<tr><td>15</td><td>读</td><td><a href="#reg-LCR">LCR</a></td><td>0x0C</td><td>0x03</td><td>校验数据窗口和帧格式。</td></tr>
+</tbody></table></div>
+<h3>配置完成判据</h3><p>全部访问成功并且回读值符合表 2-1 时，配置完成。忙时写入可能使 DLAB 保持原值，须核对 LCR。偏移 0x08 的读操作访问 IIR，队列配置应通过 SFCR 核对。</p>
+<a href="#top">目录</a></section>
+<section id="page10"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.2   首次传输与重新配置</h2>
+<h3>实例识别</h3><p>启动传输前，按实例头文件核对 CAP、PCAP、XCAP、FIFO 深度和可选功能位。若未实现 OPTSTAT，偏移 0xFC 读回零。CAP.PEEK 表示可通过 FLAGS.BUSY 查询忙状态且不应答中断。</p>
+<h3>外部回环测试</h3><p>在仿真环境中，发送前将 uart_tx 连接至 uart_rx。采用上一节的 8N1 配置，对所有轮询设置超时上限。预期收到一个无线路错误的字符。下表偏移量以字节为单位。</p>
+<p class="caption">表 2-2    外部回环模式下的收发验证序列</p>
+<div class="scroll"><table><thead><tr><th>序号</th><th>操作</th><th>寄存器</th><th>字节偏移</th><th>数据或条件</th><th>功能说明</th></tr></thead><tbody>
+<tr><td>1</td><td>轮询</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>ROOM = 1</td><td>等待发送队列有可用空间。</td></tr>
+<tr><td>2</td><td>写</td><td><a href="#reg-THR">THR</a></td><td>0x00</td><td>0x55</td><td>将一个字符写入发送队列。</td></tr>
+<tr><td>3</td><td>轮询</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>RX = 1</td><td>等待接收队列非空。</td></tr>
+<tr><td>4</td><td>读</td><td><a href="#reg-RXTAKE">RXTAKE</a></td><td>0x20</td><td>[4:0] = 0x01</td><td>锁存队首字符并检查接收状态。</td></tr>
+<tr><td>5</td><td>读</td><td><a href="#reg-RXDATA">RXDATA</a></td><td>0x24</td><td>0x55</td><td>核对锁存的数据。</td></tr>
+<tr><td>6</td><td>轮询</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>0x28</td><td>IDLE = 1</td><td>等待发送通路空闲。</td></tr>
+</tbody></table></div>
+<h3>数据一致性</h3><p>THR 写入完成表示总线事务结束。通过 FLAGS.TXLOST 检查写入丢失。DR 置位时，读 RXTAKE 将取走一个字符。读取 RXDATA 前，应防止其他访问者覆盖快照。</p>
+<h3>重新配置条件</h3><p>暂停 DMA 和其他写入者，排空收发队列，解除持续低电平并退出 FIFO 测试。确认收发通路均空闲。切换 FIFO 模式会清空双向队列。写 RESET = 0xA5 将丢弃当前状态，仅用于故障恢复。</p>
+<a href="#top">目录</a></section>
+<section id="page11"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.3   串行帧与波特率计算</h2>
+<figure><img src="../assets/serial.svg" alt="图 2-1    以 8N1 发送 0xA6。整数分频值为 2、FRAC 为零，每位占 32 个 SCLK 周期，在 100 MHz 下为 320 ns。"><figcaption>图 2-1    以 8N1 发送 0xA6。整数分频值为 2、FRAC 为零，每位占 32 个 SCLK 周期，在 100 MHz 下为 320 ns。</figcaption></figure>
+<h3>线上位序</h3><p>线路空闲为高，起始位拉低。最低位 D0 先发，图中数据依次为 0、1、1、0、0、1、0、1。最后发送高电平停止位。相邻相同位之间不会产生跳变。普通接收通路对三个采样点进行多数表决。</p>
+<h3>计算最接近的分频值</h3><p>波特率 = SCLK / (16 x (D + FRAC / 256))。D 为零时停止分频。计算 Q = 16 x SCLK_Hz / 目标波特率并取最近整数。D = Q &gt;&gt; 8，FRAC = Q &amp; 255。D 的范围为 1 至 65535。小数累加进位会使一次采样间隔增加一个 SCLK 周期。8N1 每帧占十个位时间。</p>
+<div class="scroll"><table><thead><tr><th>目标波特率</th><th>整数 D</th><th>FRAC</th><th>实际波特率</th><th>偏差 (ppm)</th></tr></thead><tbody>
+<tr><td>9600</td><td>651</td><td>11</td><td>9599.98</td><td>-2.00</td></tr>
+<tr><td>115200</td><td>54</td><td>65</td><td>115199.08</td><td>-8.00</td></tr>
+<tr><td>1000000</td><td>6</td><td>64</td><td>1000000.00</td><td>+0.00</td></tr>
+<tr><td>3125000</td><td>2</td><td>0</td><td>3125000.00</td><td>+0.00</td></tr>
+</tbody></table></div>
+<h3>算例条件</h3><p>表格均按 100 MHz 串行参考时钟计算。实际使用时请合并评估本地分频误差、参考时钟偏差和对端发送误差。</p>
+<a href="#top">目录</a></section>
+<section id="page12"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.4   中断、流控与 DMA</h2>
+<h3>中断优先级</h3><p>读取 IIR 位 3:0。优先级从高到低为线路状态（6）、接收触发（4）、接收超时（12）、发送低水位（2）、调制解调器（0）、忙时写入（7）。1 表示无中断。处理后重新查询，并考虑 PCLK 同步延迟。</p>
+<h3>应答方式</h3><p>读取 IIR 得到 2 时应答发送中断。读 LSR 应答线路错误，读 MSR 应答输入变化。排空或清除接收队列以处理接收中断。读 USR 应答忙时写入。读 FLAGS 不会应答。</p>
+<h3>队列门限</h3><p>接收触发码 0 至 3 依次选择 1、32、64 和 126 个字符。发送占用量不高于 TXMARK 时产生请求。先写门限高位（若有），再写低位。先读计数低位，再读高位。读取快照期间避免其他读者介入。</p>
+<h3>DMA 与流控</h3><p>dma_tx_req_n、dma_rx_req_n、dma_tx_single_n 和 dma_rx_single_n 使用低有效应答 dma_tx_ack_n 和 dma_rx_ack_n，应答与 SCLK 同步。未用时接高。完成数据传输后应答。DMASA 同时应答双向请求。FLOW 控制自动 CTS 与 RTS。</p>
+<h3>满与空</h3><p>开启资源等待时，读空 RBR 或写满 THR 可能超时。关闭等待时，即使写完成也可能丢失数据，需检查 TXLOST。在截止周期出现空位时优先完成传输。</p>
+<a href="#top">目录</a></section>
+<section id="page13"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.5   中断服务与错误恢复</h2>
+<div class="scroll"><table><thead><tr><th>中断码</th><th>使能位</th><th>原因</th><th>按优先级处理</th></tr></thead><tbody>
+<tr><td>0x6</td><td>IER[2]</td><td>线路状态</td><td>读取 LSR。使用 RXTAKE 保留逐字节错误标志。</td></tr>
+<tr><td>0x4</td><td>IER[0]</td><td>接收触发</td><td>取出数据使水位低于门限。</td></tr>
+<tr><td>0xC</td><td>IER[0]</td><td>接收超时</td><td>即使低于门限也应取走剩余字符。</td></tr>
+<tr><td>0x2</td><td>IER[1]</td><td>发送低水位</td><td>读取 IIR 会应答。补充数据或关闭使能。</td></tr>
+<tr><td>0x0</td><td>IER[3]</td><td>输入变化</td><td>读取 MSR 并保存变化标志。</td></tr>
+<tr><td>0x7</td><td>-</td><td>忙时写入</td><td>读 USR 应答，空闲后重试配置。</td></tr>
+<tr><td>0x1</td><td>-</td><td>无中断</td><td>退出服务循环。</td></tr>
+</tbody></table></div>
+<h3>字符与错误状态配对</h3><p>若 DR 置位，读取 RXTAKE 会取走队首字符并把字节存入 RXDATA。BI、FE、PE 分别表示间隔、帧和校验错误。OE 提示输入数据丢失。向上层交付前应丢弃或标记错误字符。再次读取 RXTAKE 会覆盖快照。</p>
+<h3>忙时写入与读副作用</h3><p>忙时写 LCR 会保留帧格式与 DLAB，但仍可能改变持续低电平位。忙中断与 PSLVERR 分开报告。轮询应读 FLAGS.BUSY，需要应答事件时才读 USR。持续收发时应限制单次服务循环长度。</p>
+<a href="#top">目录</a></section>
+<section id="page14"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.6   接收 DMA 握手</h2>
+<figure><img src="../assets/dma.svg" alt="图 2-2    接收队列中有一个字节。第 11 拍完成 RBR 读取，DMA 主机在第 13 拍应答。"><figcaption>图 2-2    接收队列中有一个字节。第 11 拍完成 RBR 读取，DMA 主机在第 13 拍应答。</figcaption></figure>
+<h3>信号含义</h3><p>默认保持模式下，达到门限时接收请求拉低，有可读数据时单字节请求拉低。图中门限为 1，已使能 IER.RX。IRQ 反映同步后的中断源。读出数据后，两路 DMA 请求保持有效，直到收到显式应答。</p>
+<h3>限制每次传输长度</h3><p>每次 APB 访问传输一个字节。保持型请求可能在触发条件消失后仍有效。开始批量传输前核对可用数量，每个队列只分配一个消费者。数据传输成功后再应答。向 DMASA 位 0 写一会同时应答两个方向。</p>
+<h3>发送通路</h3><p>发送请求表示达到低水位，单字节请求表示还有空位。两者在复位后即可有效。未用的 DMA 通道应屏蔽并将应答保持为高。</p>
+<a href="#top">目录</a></section>
+<section id="page15"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>02   配置与收发</small><h2>2.7   休眠进入与主动唤醒</h2>
+<figure><img src="../assets/wake.svg" alt="图 2-3    按 SCLK 采样。第 4 拍持续一个周期的 wake_req 脉冲唤醒门控时钟域。"><figcaption>图 2-3    按 SCLK 采样。第 4 拍持续一个周期的 wake_req 脉冲唤醒门控时钟域。</figcaption></figure>
+<h3>请求前</h3><p>启动分频器，关闭 DLAB，停止 DMA 传输并处理待服务事件。示例在静默后拉高 sleep_req。无活动时，两个空闲计数器各需累计 192 次采样使能。FLAGS.IDLE 只反映发送通路。</p>
+<h3>唤醒时</h3><p>保持 SCLK 运行。本地 APB 选中、测试使能、DMA 应答、同步后的 RX 低电平或调制解调器输入变化都能恢复内核时钟。示例在起始位之前主动唤醒。确认 sleep_ack 为低且 wake_pending 为高后，撤销 sleep_req 清除待处理状态。</p>
+<h3>访问期间复位</h3><p>任一路复位均会中止桥接。撤销 PSEL 和 PENABLE，恢复双时钟并重新初始化。对可能已经从引脚发出的字节，先核对对端状态再决定是否重发。</p>
+<a href="#top">目录</a></section>
+<section id="page16"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   驱动与集成</small><h2>3.1   驱动与故障处理</h2>
+<h3>驱动接口</h3><p>使用配套的 uart_safe.h 和 sw/src 下三个 C 文件。提供能报告最终错误的字节传输、非阻塞加锁和解锁回调。共享一个清零初始化的 uart_device。串行化中断、DMA 和外部写入操作。</p>
+<h3>启动与恢复</h3><p>uart_safe_init 在空闲时核对硬件后再写入。能力不符时返回 UART_UNSUPPORTED 或校验错误。UART_AGAIN 表示稍后重试，UART_BUSY 表示有冲突。写失败时检查 recovery。使用 uart_safe_reset 复位并重新初始化后再收发。</p>
+<h3>互斥范围</h3><p>锁仅覆盖单次调用。跨调用的操作需另行保证独占。传统 uart_port 接口无法传递总线错误。修改配置前停止其他写入者。调用 uart_safe_normal 退出扩展模式并释放方向控制。</p>
+<h3>访问边界</h3><p>0x94 至 0xA0 中未实现的增强寄存器读零并忽略合法写入。0xE4 至 0xF4 中缺失的协议控制寄存器会拒绝低字节写入。请勿通过写保留地址试探功能。</p>
+<h3>常见故障</h3><p>先核对双时钟、复位释放和访问策略。发送无输出时检查分频值、DLAB、FIFO 暂停、持续低电平和 CTS。接收缺失时检查线路极性、格式、溢出和过滤条件。</p>
+<a href="#top">目录</a></section>
+<section id="page17"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   驱动与集成</small><h2>3.2   时钟、复位与存储</h2>
+<h3>跨时钟传输</h3><p>PCLK 与 SCLK 可异步。请求、应答和中断电平采用 2 级同步。对 24 位命令和 9 位响应总线设置有限传输延迟。在目标网表上核对 platform.sdc 中的对象集合。避免一律切断跨时钟路径。</p>
+<h3>复位域</h3><p>presetn 或 sresetn 为低时，两侧操作均中止，发起方须撤回访问。各域经两个本地上升沿释放复位。检查最小脉宽、恢复、移除、偏斜、复位重汇聚和同步器可靠性。</p>
+<h3>休眠与测试</h3><p>保持 SCLK 运行。sleep_req、wake_req 和 test_en 与 SCLK 同步，普通模式下接低。收到 sleep_ack 后才能认为内部时钟已停。看到 wake_pending 后撤销 sleep_req。重视首帧时应提前唤醒。使用低电平锁存式时钟门并核对两侧时序。</p>
+<h3>存储</h3><p>队列使用寄存器。数据位无需复位，其有效性由队列状态确定。请勿读取空队列中的残留数据。</p>
+<h3>供电接口</h3><p>constraints/uart.upf 描述单电源域。集成方提供 VDD 和 VSS，并验证门控时钟、接口延迟、复位、测试模式和供电约束。实例不包含物理签核结论。</p>
+<a href="#top">目录</a></section>
+<section id="page18"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>03   驱动与集成</small><h2>3.3   工作边界</h2>
+<h3>波特率偏差</h3><p>在发布预设的常规接收扫描中，每个配置在正负 2% 范围内的 3200 个采样点均符合预期。扩大至正负 10% 后会出现数据错误，部分错误没有状态标志。请独立核算时钟误差和抖动。</p>
+<h3>唤醒首帧</h3><p>唤醒扫描覆盖 9216 个测试点。标准采样路径在由接收起始位唤醒且正偏差为 32500 至 40000 ppm 的部分测试点出现 154 次不匹配。fast_wake 在相同网格中未发现不匹配。首帧不可丢失时请提前唤醒并验证。</p>
+<h3>适用范围</h3><p>上述数字仅描述已发布的预设及指定激励。自定义配置、电气环境、实际时钟与外部收发器均需重新验证。</p>
+<h3>复现时序图</h3><p>手册生成器使用 Icarus Verilog 和选定实例的 sim.f 运行 manual_trace.sv。timing.json 保存引脚采样、测试平台摘要与时钟周期。图中的采样列反映时钟上升沿前的离散观测，不测量传播延迟。</p>
+<a href="#top">目录</a></section>
+<section id="page19"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器</small><h2>4.1   寄存器总览</h2>
+<h3>本实例的地址空间</h3><p>APB 从接口使用 256 字节的地址窗口。本实例在 38 个有效偏移上实现 42 个寄存器名。其中 4 个别名由读写方向或 LCR.DLAB 区分，每次访问传输一个字节。</p>
+<div class="scroll"><table><thead><tr><th>功能组</th><th>字节偏移</th><th>槽位数</th><th>用途</th></tr></thead><tbody>
+<tr><td><a href="#page21">数据通路与控制</a></td><td>0x00 - 0x40</td><td>17</td><td>收发、格式、中断与队列</td></tr>
+<tr><td><a href="#page29">标识与测试</a></td><td>0x44 - 0x90</td><td>20</td><td>器件标识、容量与独立控制位</td></tr>
+<tr><td><a href="#page36">可选功能与寻址</a></td><td>0xA4 - 0xC0</td><td>8</td><td>流控、DMA、协议与寻址</td></tr>
+<tr><td><a href="#page38">协议与能力</a></td><td>0xC4 - 0xF8</td><td>9</td><td>LIN、方向、过滤器与选项</td></tr>
+</tbody></table></div>
+<h3>查表方法</h3><p>选择表格行可跳转到对应索引。槽位数包含本实例列出的未启用地址。范围内未列出的地址为保留地址。索引列出复位值、读写属性及访问条件，选择已启用的寄存器名可查看位域。</p>
+<h3>首次访问前</h3><p>先对照实例头文件核对 ID、VERSION 和能力寄存器。DLAB 为零时，写 0x00 通过 THR 发送数据，读 0x00 从 RBR 取出数据。DLAB 置位后，相同地址的读写均访问 DLL。</p>
+<h3>轮询与读副作用</h3><p>轮询 FLAGS 判断发送空位、可读数据和忙状态。读取 USR 会应答忙时写入事件，读取 RXTAKE 可能消耗一个字符。切换分频窗口或更新快照期间应独占访问。</p>
+<a href="#top">目录</a></section>
+<section id="page20"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器</small><h2>4.2   地址译码与读写规则</h2>
+<h3>字节偏移</h3><p>将表中的字节偏移与基地址直接相加。若基地址为 0x4000_0000，则 LCR 地址为 0x4000_000C。外设接收 paddr[7:0]，高位地址由外部译码。相邻地址间隔四字节，数据位于最低八位。</p>
+<div class="scroll"><table><thead><tr><th>字节偏移</th><th>DLAB</th><th>读操作</th><th>写操作</th></tr></thead><tbody>
+<tr><td>0x00</td><td>0</td><td>RBR</td><td>THR</td></tr>
+<tr><td>0x00</td><td>1</td><td>DLL</td><td>DLL</td></tr>
+<tr><td>0x04</td><td>0</td><td>IER</td><td>IER</td></tr>
+<tr><td>0x04</td><td>1</td><td>DLM</td><td>DLM</td></tr>
+<tr><td>0x08</td><td>0 / 1</td><td>IIR</td><td>FCR</td></tr>
+<tr><td>0x34</td><td>0</td><td>FRAC</td><td>忽略</td></tr>
+<tr><td>0x34</td><td>1</td><td>FRAC</td><td>FRAC</td></tr>
+</tbody></table></div>
+<h3>读写属性</h3><p>R 表示读，W 表示写，RW 表示可读写。混合属性寄存器中可能含有只读位。对于写一清零的字段，仅向需要清除的位写一。RSVD 表示保留位，写零，读时忽略。</p>
+<h3>复位与可用性</h3><p>复位值按十六进制字节和二进制位列出。短横线表示未定义复位数据。只写寄存器列出复位后的控制状态。标为未启用的槽位读零并忽略写入。未列出的槽位不属于本实例的寄存器表。访问可选控制前先检查能力位。</p>
+<a href="#top">目录</a></section>
+<section id="page21"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x00 - 0x40</small><h2>4.3.1   数据通路与控制索引</h2>
+<div class="scroll"><table><thead><tr><th>偏移</th><th>寄存器</th><th>功能</th><th>属性</th><th>复位</th><th>条件</th></tr></thead><tbody>
+<tr><td>0x00</td><td><a href="#reg-RBR">RBR</a></td><td>接收缓冲</td><td>R</td><td>不适用</td><td>DLAB=0</td></tr>
+<tr><td>0x00</td><td><a href="#reg-THR">THR</a></td><td>发送保持</td><td>W</td><td>不适用</td><td>DLAB=0</td></tr>
+<tr><td>0x00</td><td><a href="#reg-DLL">DLL</a></td><td>整数分频低字节</td><td>RW</td><td>0x00</td><td>DLAB=1</td></tr>
+<tr><td>0x04</td><td><a href="#reg-DLM">DLM</a></td><td>整数分频高字节</td><td>RW</td><td>0x00</td><td>DLAB=1</td></tr>
+<tr><td>0x04</td><td><a href="#reg-IER">IER</a></td><td>中断使能</td><td>RW</td><td>0x00</td><td>DLAB=0</td></tr>
+<tr><td>0x08</td><td><a href="#reg-IIR">IIR</a></td><td>中断识别</td><td>R</td><td>0x01</td><td>始终可用</td></tr>
+<tr><td>0x08</td><td><a href="#reg-FCR">FCR</a></td><td>队列控制</td><td>W</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x0C</td><td><a href="#reg-LCR">LCR</a></td><td>线路控制</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x10</td><td><a href="#reg-MCR">MCR</a></td><td>调制解调器控制</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x14</td><td><a href="#reg-LSR">LSR</a></td><td>线路状态</td><td>R</td><td>0x60</td><td>始终可用</td></tr>
+<tr><td>0x18</td><td><a href="#reg-MSR">MSR</a></td><td>调制解调器状态</td><td>R</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x1C</td><td><a href="#reg-SCR">SCR</a></td><td>软件暂存</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x20</td><td><a href="#reg-RXTAKE">RXTAKE</a></td><td>接收状态与出队</td><td>R</td><td>0x60</td><td>DLAB=0</td></tr>
+<tr><td>0x24</td><td><a href="#reg-RXDATA">RXDATA</a></td><td>接收字节快照</td><td>R</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x28</td><td><a href="#reg-FLAGS">FLAGS</a></td><td>轮询状态与发送丢失</td><td>RW</td><td>0x07</td><td>始终可用</td></tr>
+<tr><td>0x2C</td><td><a href="#reg-TXCOUNT">TXCOUNT</a></td><td>发送计数</td><td>R</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x30</td><td><a href="#reg-RXCOUNT">RXCOUNT</a></td><td>接收计数</td><td>R</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x34</td><td><a href="#reg-FRAC">FRAC</a></td><td>小数分频</td><td>RW</td><td>0x00</td><td>写入时 DLAB=1</td></tr>
+<tr><td>0x38</td><td><a href="#reg-FLOW">FLOW</a></td><td>自动流控</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x3C</td><td><a href="#reg-TXMARK">TXMARK</a></td><td>发送低水位</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x40</td><td><a href="#reg-RESET">RESET</a></td><td>软复位密钥</td><td>W</td><td>不适用</td><td>始终可用</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page22"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x00 - 0x04</small><h2>4.3.2   收发数据窗口与整数分频</h2>
+<h3 id="reg-RBR">RBR   /   0x00   /   R   /   接收缓冲</h3><p>复位值  不适用   /   访问条件  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>读取并移除最早收到的字符。</p>
+<h3 id="reg-THR">THR   /   0x00   /   W   /   发送保持</h3><p>复位状态  不适用   /   访问条件  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>有空位时将字符写入发送队列。先查询 FLAGS。</p>
+<h3 id="reg-DLL">DLL   /   0x00   /   RW   /   整数分频低字节</h3><p>复位值  0x00   /   访问条件  DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DIV_<wbr>LO</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>分频整数的低字节。写入会重新装载计数器。</p>
+<h3 id="reg-DLM">DLM   /   0x04   /   RW   /   整数分频高字节</h3><p>复位值  0x00   /   访问条件  DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DIV_<wbr>HI</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>分频整数的高字节。先写 DLM，再写 DLL。</p>
+<h3 id="reg-IER">IER   /   0x04   /   RW   /   中断使能</h3><p>复位值  0x00   /   访问条件  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="1">MS</td>
+<td colspan="1">LINE</td>
+<td colspan="1">TX</td>
+<td colspan="1">RX</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:4]</dd><dd>保留位。</dd>
+<dt>MS</dt><dd>[3]</dd><dd>使能调制解调器输入变化中断。</dd>
+<dt>LINE</dt><dd>[2]</dd><dd>使能接收线路错误中断。</dd>
+<dt>TX</dt><dd>[1]</dd><dd>使能发送低水位中断。</dd>
+<dt>RX</dt><dd>[0]</dd><dd>使能接收触发和接收超时中断。</dd>
+</dl>
+<p>控制调制解调器、线路状态、发送和接收中断。</p>
+<a href="#top">目录</a></section>
+<section id="page23"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x08</small><h2>4.3.3   中断识别与队列控制</h2>
+<h3 id="reg-IIR">IIR   /   0x08   /   R   /   中断识别</h3><p>复位值  0x01   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="2">FIFO</td>
+<td colspan="2" class="reserved">RSVD</td>
+<td colspan="4">ID</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>FIFO</dt><dd>[7:6]</dd><dd>00 表示单字符模式，11 表示 FIFO 模式。</dd>
+<dt>RSVD</dt><dd>[5:4]</dd><dd>保留位。</dd>
+<dt>ID</dt><dd>[3:0]</dd><dd>当前最高优先级中断编码。读到 0x2 时应答发送中断。</dd>
+</dl>
+<p>例如，读到 0xC2 表示已启用 FIFO，且本次读取已应答发送中断。处理后应重新查询 IIR。下表按优先级从高到低列出 ID 编码。</p>
+<div class="scroll"><table><thead><tr><th>0x6</th><th>0x4</th><th>0xC</th><th>0x2</th><th>0x0</th><th>0x7</th><th>0x1</th></tr></thead><tbody>
+<tr><td>线路错误</td><td>接收触发</td><td>接收超时</td><td>发送低水位</td><td>输入变化</td><td>忙时写入</td><td>无中断</td></tr>
+</tbody></table></div>
+<h3 id="reg-FCR">FCR   /   0x08   /   W   /   队列控制</h3><p>复位状态  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="2">TRIG</td>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">TXRST</td>
+<td colspan="1">RXRST</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>TRIG</dt><dd>[7:6]</dd><dd>编码 00、01、10、11 对应的接收门限依次为 1、32、64、126 个字符。</dd>
+<dt>RSVD</dt><dd>[5:3]</dd><dd>保留位。</dd>
+<dt>TXRST</dt><dd>[2]</dd><dd>写 1 产生发送队列清空脉冲。</dd>
+<dt>RXRST</dt><dd>[1]</dd><dd>写 1 产生接收队列清空脉冲。</dd>
+<dt>EN</dt><dd>[0]</dd><dd>1 启用收发 FIFO，0 选择单字符模式。切换模式时清空两个队列。</dd>
+</dl>
+<p>初始化写 0x07 启用并清空队列。若已启用 FIFO，写 0x81 可将接收门限设为容量的一半且保留队列内容。通过 SFCR 核对配置。</p>
+<a href="#top">目录</a></section>
+<section id="page24"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x0C - 0x10</small><h2>4.3.4   帧格式与调制解调器控制</h2>
+<h3 id="reg-LCR">LCR   /   0x0C   /   RW   /   线路控制</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">DLAB</td>
+<td colspan="1">BC</td>
+<td colspan="1">SP</td>
+<td colspan="1">EPS</td>
+<td colspan="1">PEN</td>
+<td colspan="1">STOP</td>
+<td colspan="2">DLS</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>DLAB</dt><dd>[7]</dd><dd>1 打开分频窗口，0 恢复数据窗口。</dd>
+<dt>BC</dt><dd>[6]</dd><dd>1 请求持续输出低电平，当前帧发送完成后生效。清零解除请求。</dd>
+<dt>SP</dt><dd>[5]</dd><dd>PEN 为 1 时，置 1 选择固定校验位，清零选择常规奇偶校验。</dd>
+<dt>EPS</dt><dd>[4]</dd><dd>常规校验时，0 为奇校验，1 为偶校验。固定校验时，0 发送 1，1 发送 0。</dd>
+<dt>PEN</dt><dd>[3]</dd><dd>1 启用奇偶校验，0 关闭校验。关闭时忽略 EPS 和 SP。</dd>
+<dt>STOP</dt><dd>[2]</dd><dd>0 表示 1 个停止位。置 1 时，5 位字长用 1.5 个停止位，其余用 2 个。</dd>
+<dt>DLS</dt><dd>[1:0]</dd><dd>00、01、10、11 依次选择 5、6、7、8 位数据。8N1 对应 LCR = 0x03。</dd>
+</dl>
+<p>普通串口模式下，忙时写入只能改变 BC，其余位保持原值。空闲后应重试并回读核对。访问数据前须清除 DLAB。</p>
+<h3 id="reg-MCR">MCR   /   0x10   /   RW   /   调制解调器控制</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="3" class="reserved">RSVD</td>
+<td colspan="1">LOOP</td>
+<td colspan="1">OUT2</td>
+<td colspan="1">OUT1</td>
+<td colspan="1">RTS</td>
+<td colspan="1">DTR</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:5]</dd><dd>保留位。</dd>
+<dt>LOOP</dt><dd>[4]</dd><dd>普通串口模式下，1 将发送数据回送至接收通路，uart_tx 保持高电平。</dd>
+<dt>OUT2</dt><dd>[3]</dd><dd>1 将 out2_n 拉低。内部回环时映射到 DCD。</dd>
+<dt>OUT1</dt><dd>[2]</dd><dd>1 将 out1_n 拉低。内部回环时映射到 RI。</dd>
+<dt>RTS</dt><dd>[1]</dd><dd>手动模式下，1 将 rts_n 拉低。自动 RTS 接管该引脚。回环时映射到 CTS。</dd>
+<dt>DTR</dt><dd>[0]</dd><dd>1 将 dtr_n 拉低。内部回环时映射到 DSR。</dd>
+</dl>
+<p>内部回环期间，四个外部调制解调器输出均为高电平，内部状态输入由相应控制位决定。</p>
+<a href="#top">目录</a></section>
+<section id="page25"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x14 - 0x1C</small><h2>4.3.5   线路与调制解调器状态</h2>
+<h3 id="reg-LSR">LSR   /   0x14   /   R   /   线路状态</h3><p>复位值  0x60   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">RFE</td>
+<td colspan="1">TEMT</td>
+<td colspan="1">THRE</td>
+<td colspan="1">BI</td>
+<td colspan="1">FE</td>
+<td colspan="1">PE</td>
+<td colspan="1">OE</td>
+<td colspan="1">DR</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RFE</dt><dd>[7]</dd><dd>FIFO 模式下，队列中至少有一个字符存在线路错误。</dd>
+<dt>TEMT</dt><dd>[6]</dd><dd>发送队列为空且串行发送通路空闲。</dd>
+<dt>THRE</dt><dd>[5]</dd><dd>发送队列为空，线路上仍可能有正在发送的帧。</dd>
+<dt>BI</dt><dd>[4]</dd><dd>队首字符检测到持续低电平。</dd>
+<dt>FE</dt><dd>[3]</dd><dd>队首字符的停止位错误。</dd>
+<dt>PE</dt><dd>[2]</dd><dd>队首字符的校验位错误。</dd>
+<dt>OE</dt><dd>[1]</dd><dd>接收溢出，有数据丢失。</dd>
+<dt>DR</dt><dd>[0]</dd><dd>接收队列中有可读字符。</dd>
+</dl>
+<p>读取线路状态并清除已报告的错误。</p>
+<h3 id="reg-MSR">MSR   /   0x18   /   R   /   调制解调器状态</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">DCD</td>
+<td colspan="1">RI</td>
+<td colspan="1">DSR</td>
+<td colspan="1">CTS</td>
+<td colspan="1">DDCD</td>
+<td colspan="1">DRI</td>
+<td colspan="1">DDSR</td>
+<td colspan="1">DCTS</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>DCD</dt><dd>[7]</dd><dd>载波检测有效。</dd>
+<dt>RI</dt><dd>[6]</dd><dd>振铃指示有效。</dd>
+<dt>DSR</dt><dd>[5]</dd><dd>数据设备就绪。</dd>
+<dt>CTS</dt><dd>[4]</dd><dd>允许发送信号有效。</dd>
+<dt>DDCD</dt><dd>[3]</dd><dd>载波检测状态发生变化。</dd>
+<dt>DRI</dt><dd>[2]</dd><dd>振铃指示从有效变为无效。</dd>
+<dt>DDSR</dt><dd>[1]</dd><dd>数据设备就绪状态发生变化。</dd>
+<dt>DCTS</dt><dd>[0]</dd><dd>允许发送状态发生变化。</dd>
+</dl>
+<p>调制解调器输入状态及变化标志。变化标志读后清零。</p>
+<h3 id="reg-SCR">SCR   /   0x1C   /   RW   /   软件暂存</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>软件暂存字节。</p>
+<a href="#top">目录</a></section>
+<section id="page26"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x20 - 0x24</small><h2>4.3.6   接收快照与字符状态</h2>
+<h3 id="reg-RXTAKE">RXTAKE   /   0x20   /   R   /   接收状态与出队</h3><p>复位值  0x60   /   访问条件  DLAB=0</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">RFE</td>
+<td colspan="1">TEMT</td>
+<td colspan="1">THRE</td>
+<td colspan="1">BI</td>
+<td colspan="1">FE</td>
+<td colspan="1">PE</td>
+<td colspan="1">OE</td>
+<td colspan="1">DR</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RFE</dt><dd>[7]</dd><dd>FIFO 模式下，队列中至少有一个字符存在线路错误。</dd>
+<dt>TEMT</dt><dd>[6]</dd><dd>发送队列为空且串行发送通路空闲。</dd>
+<dt>THRE</dt><dd>[5]</dd><dd>发送队列为空，线路上仍可能有正在发送的帧。</dd>
+<dt>BI</dt><dd>[4]</dd><dd>队首字符检测到持续低电平。</dd>
+<dt>FE</dt><dd>[3]</dd><dd>队首字符的停止位错误。</dd>
+<dt>PE</dt><dd>[2]</dd><dd>队首字符的校验位错误。</dd>
+<dt>OE</dt><dd>[1]</dd><dd>接收溢出，有数据丢失。</dd>
+<dt>DR</dt><dd>[0]</dd><dd>接收队列中有可读字符。</dd>
+</dl>
+<p>原子地将队首字节锁存至 RXDATA 并返回状态，同时应答溢出和超时。</p>
+<h3 id="reg-RXDATA">RXDATA   /   0x24   /   R   /   接收字节快照</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>上次 RXTAKE 锁存的字节。复位或清空接收队列会清除快照。</p>
+<a href="#top">目录</a></section>
+<section id="page27"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x28 - 0x30</small><h2>4.3.7   队列状态与占用量</h2>
+<h3 id="reg-FLAGS">FLAGS   /   0x28   /   RW   /   轮询状态与发送丢失</h3><p>复位值  0x07   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">BUSY</td>
+<td colspan="1">FIFO</td>
+<td colspan="1">FULLRX</td>
+<td colspan="1">TXLOST</td>
+<td colspan="1">RX</td>
+<td colspan="1">IDLE</td>
+<td colspan="1">EMPTY</td>
+<td colspan="1">ROOM</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>BUSY</dt><dd>[7]</dd><dd>LCR 配置写入可能受阻。修改帧格式前应轮询此位。</dd>
+<dt>FIFO</dt><dd>[6]</dd><dd>已启用 FIFO 模式。</dd>
+<dt>FULLRX</dt><dd>[5]</dd><dd>接收通路无剩余空间。</dd>
+<dt>TXLOST</dt><dd>[4]</dd><dd>发送写入丢失。写 1 清除，新丢失事件优先。</dd>
+<dt>RX</dt><dd>[3]</dd><dd>至少有一个可读字符。</dd>
+<dt>IDLE</dt><dd>[2]</dd><dd>发送队列和串行发送通路均空闲。</dd>
+<dt>EMPTY</dt><dd>[1]</dd><dd>发送队列为空。</dd>
+<dt>ROOM</dt><dd>[0]</dd><dd>发送队列有可用空间。</dd>
+</dl>
+<p>读取不应答中断。向 TXLOST 写一清除，新丢失事件优先。BUSY 与 USR 一致。</p>
+<h3 id="reg-TXCOUNT">TXCOUNT   /   0x2C   /   R   /   发送计数</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">USED</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>发送队列字节数，不含移位寄存器。读取同时锁存高位。</p>
+<h3 id="reg-RXCOUNT">RXCOUNT   /   0x30   /   R   /   接收计数</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">USED</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>接收队列占用量。读取同时锁存高位。</p>
+<a href="#top">目录</a></section>
+<section id="page28"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   数据通路与控制   /   字节偏移  0x34 - 0x40</small><h2>4.3.8   分频微调、流控与软复位</h2>
+<h3 id="reg-FRAC">FRAC   /   0x34   /   RW   /   小数分频</h3><p>复位值  0x00   /   访问条件  写入时 DLAB=1</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">PART</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>分频小数部分，单位为 1/256。写入会重新装载计数器并清除余数。</p>
+<h3 id="reg-FLOW">FLOW   /   0x38   /   RW   /   自动流控</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="1">ARTS</td>
+<td colspan="1">ACTS</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:2]</dd><dd>保留位。</dd>
+<dt>ARTS</dt><dd>[1]</dd><dd>1 按接收门限自动控制 RTS。</dd>
+<dt>ACTS</dt><dd>[0]</dd><dd>1 要求 CTS 有效后才允许开始发送。</dd>
+</dl>
+<p>自动 RTS 和 CTS 控制。回环时旁路。</p>
+<h3 id="reg-TXMARK">TXMARK   /   0x3C   /   RW   /   发送低水位</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">LOW</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>发送低水位，最大为深度减一。写入时同时提交高低两部分。</p>
+<h3 id="reg-RESET">RESET   /   0x40   /   W   /   软复位密钥</h3><p>复位状态  不适用   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">KEY</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>写入 0xA5 中止当前操作并恢复复位配置。</p>
+<a href="#top">目录</a></section>
+<section id="page29"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x44 - 0x90</small><h2>4.4.1   标识与测试索引</h2>
+<div class="scroll"><table><thead><tr><th>偏移</th><th>寄存器</th><th>功能</th><th>属性</th><th>复位</th><th>条件</th></tr></thead><tbody>
+<tr><td>0x44</td><td><a href="#reg-ID">ID</a></td><td>器件标识</td><td>R</td><td>0x55</td><td>始终可用</td></tr>
+<tr><td>0x48</td><td><a href="#reg-VERSION">VERSION</a></td><td>寄存器接口版本</td><td>R</td><td>0x12</td><td>始终可用</td></tr>
+<tr><td>0x4C</td><td><a href="#reg-CAP">CAP</a></td><td>基础能力</td><td>R</td><td>0xFF</td><td>始终可用</td></tr>
+<tr><td>0x50</td><td><a href="#reg-DEPTH">DEPTH</a></td><td>队列深度低字节</td><td>R</td><td>0x80</td><td>常量</td></tr>
+<tr><td>0x54</td><td><a href="#reg-DEPTH_H">DEPTH_H</a></td><td>队列深度高位</td><td>R</td><td>0x00</td><td>常量</td></tr>
+<tr><td>0x58</td><td>TXCOUNT_H</td><td>发送计数高位快照</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0x5C</td><td>RXCOUNT_H</td><td>接收计数高位快照</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0x60</td><td>TXMARK_H</td><td>发送门限高位</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0x64</td><td><a href="#reg-CAP2">CAP2</a></td><td>附加能力</td><td>R</td><td>0x9F</td><td>常量</td></tr>
+<tr><td>0x68</td><td><a href="#reg-BUSCFG">BUSCFG</a></td><td>总线宽度与同步级数</td><td>R</td><td>0x24</td><td>常量</td></tr>
+<tr><td>0x6C</td><td><a href="#reg-SFCR">SFCR</a></td><td>队列控制回读</td><td>R</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x70</td><td><a href="#reg-SFEN">SFEN</a></td><td>队列使能</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x74</td><td><a href="#reg-STRIG">STRIG</a></td><td>接收触发门限</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x78</td><td><a href="#reg-SBREAK">SBREAK</a></td><td>持续低电平控制</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x7C</td><td><a href="#reg-USR">USR</a></td><td>忙状态与中断应答</td><td>R</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0x80</td><td><a href="#reg-SBANK">SBANK</a></td><td>分频窗口选择</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x84</td><td><a href="#reg-SLOOP">SLOOP</a></td><td>内部回环</td><td>RW</td><td>0x00</td><td>SHADOW</td></tr>
+<tr><td>0x88</td><td><a href="#reg-FTEST">FTEST</a></td><td>队列测试模式</td><td>RW</td><td>0x00</td><td>FIFO_TEST</td></tr>
+<tr><td>0x8C</td><td><a href="#reg-RXIN">RXIN</a></td><td>接收测试注入</td><td>W</td><td>不适用</td><td>FIFO_TEST</td></tr>
+<tr><td>0x90</td><td><a href="#reg-TXOUT">TXOUT</a></td><td>发送测试读出</td><td>R</td><td>0x00</td><td>FIFO_TEST</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page30"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x44 - 0x4C</small><h2>4.4.2   器件标识与基本能力</h2>
+<h3 id="reg-ID">ID   /   0x44   /   R   /   器件标识</h3><p>复位值  0x55   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">CODE</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>器件标识。</p>
+<h3 id="reg-VERSION">VERSION   /   0x48   /   R   /   寄存器接口版本</h3><p>复位值  0x12   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="4">MAJOR</td>
+<td colspan="4">MINOR</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>MAJOR</dt><dd>[7:4]</dd><dd>寄存器接口主版本号。</dd>
+<dt>MINOR</dt><dd>[3:0]</dd><dd>寄存器接口次版本号。</dd>
+</dl>
+<p>硬件寄存器接口版本。发布包另有独立版本号。</p>
+<h3 id="reg-CAP">CAP   /   0x4C   /   R   /   基础能力</h3><p>复位值  0xFF   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">PEEK</td>
+<td colspan="1">VOTE</td>
+<td colspan="1">DMA</td>
+<td colspan="1">SNAP</td>
+<td colspan="1">RESET</td>
+<td colspan="1">MARK</td>
+<td colspan="1">AUTO</td>
+<td colspan="1">FRAC</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>PEEK</dt><dd>[7]</dd><dd>可通过 FLAGS.BUSY 查询忙状态且不应答中断。</dd>
+<dt>VOTE</dt><dd>[6]</dd><dd>接收通路支持三点多数表决。</dd>
+<dt>DMA</dt><dd>[5]</dd><dd>支持 DMA 握手。</dd>
+<dt>SNAP</dt><dd>[4]</dd><dd>支持 RXTAKE 与 RXDATA 接收快照。</dd>
+<dt>RESET</dt><dd>[3]</dd><dd>支持通过 RESET 软复位。</dd>
+<dt>MARK</dt><dd>[2]</dd><dd>支持可编程发送门限。</dd>
+<dt>AUTO</dt><dd>[1]</dd><dd>支持硬件自动流控。</dd>
+<dt>FRAC</dt><dd>[0]</dd><dd>支持小数分频。</dd>
+</dl>
+<p>基础能力位。PEEK 表示可通过 FLAGS.BUSY 无副作用查询忙状态。</p>
+<a href="#top">目录</a></section>
+<section id="page31"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x50 - 0x54</small><h2>4.4.3   容量与计数高位</h2>
+<h3 id="reg-DEPTH">DEPTH   /   0x50   /   R   /   队列深度低字节</h3><p>复位值  0x80   /   访问条件  常量</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">SIZE</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单方向 FIFO 深度的低字节。</p>
+<h3 id="reg-DEPTH_H">DEPTH_H   /   0x54   /   R   /   队列深度高位</h3><p>复位值  0x00   /   访问条件  常量</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="4">SIZE</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单方向 FIFO 深度的高四位。</p>
+<a href="#top">目录</a></section>
+<section id="page32"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x64 - 0x68</small><h2>4.4.4   总线与外设能力</h2>
+<h3 id="reg-CAP2">CAP2   /   0x64   /   R   /   附加能力</h3><p>复位值  0x9F   /   访问条件  常量</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1">FIFO</td>
+<td colspan="2">DMA_<wbr>RESET</td>
+<td colspan="1">DMA_<wbr>LOW</td>
+<td colspan="1">GATE</td>
+<td colspan="1">SHADOW</td>
+<td colspan="1">TEST</td>
+<td colspan="1">MODEM</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>FIFO</dt><dd>[7]</dd><dd>收发 FIFO 已实现。</dd>
+<dt>DMA_RESET</dt><dd>[6:5]</dd><dd>DMA 请求复位策略。编码 0 表示默认策略。</dd>
+<dt>DMA_LOW</dt><dd>[4]</dd><dd>1 表示 DMA 请求低有效。</dd>
+<dt>GATE</dt><dd>[3]</dd><dd>支持串行时钟门控。</dd>
+<dt>SHADOW</dt><dd>[2]</dd><dd>支持独立访问部分控制位。</dd>
+<dt>TEST</dt><dd>[1]</dd><dd>支持 FIFO 诊断模式。</dd>
+<dt>MODEM</dt><dd>[0]</dd><dd>支持调制解调器控制与状态。</dd>
+</dl>
+<p>扩展能力与 DMA 极性。</p>
+<h3 id="reg-BUSCFG">BUSCFG   /   0x68   /   R   /   总线宽度与同步级数</h3><p>复位值  0x24   /   访问条件  常量</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="1" class="reserved">RSVD</td>
+<td colspan="3">STAGES</td>
+<td colspan="4">BYTES</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7]</dd><dd>保留位。</dd>
+<dt>STAGES</dt><dd>[6:4]</dd><dd>同步器级数。</dd>
+<dt>BYTES</dt><dd>[3:0]</dd><dd>总线宽度，单位为字节。寄存器有效数据为一个字节。</dd>
+</dl>
+<p>同步器级数及以字节计的 APB 宽度。</p>
+<a href="#top">目录</a></section>
+<section id="page33"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x6C - 0x78</small><h2>4.4.5   队列控制与持续低电平</h2>
+<h3 id="reg-SFCR">SFCR   /   0x6C   /   R   /   队列控制回读</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="2">TRIG</td>
+<td colspan="5" class="reserved">RSVD</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>TRIG</dt><dd>[7:6]</dd><dd>当前接收触发门限编码，与 FCR.TRIG 相同。</dd>
+<dt>RSVD</dt><dd>[5:1]</dd><dd>保留位。</dd>
+<dt>EN</dt><dd>[0]</dd><dd>当前 FIFO 使能状态。</dd>
+</dl>
+<p>读取 FIFO 使能和接收触发门限。脉冲位读回零。</p>
+<h3 id="reg-SFEN">SFEN   /   0x70   /   RW   /   队列使能</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">EN</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单独设置 FIFO 使能。切换时清空双向队列。</p>
+<h3 id="reg-STRIG">STRIG   /   0x74   /   RW   /   接收触发门限</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="6" class="reserved">RSVD</td>
+<td colspan="2">TRIG</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单独修改接收触发门限。</p>
+<h3 id="reg-SBREAK">SBREAK   /   0x78   /   RW   /   持续低电平控制</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">BC</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单独设置持续低电平。发送期间的修改在当前帧结束时生效。</p>
+<a href="#top">目录</a></section>
+<section id="page34"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x7C - 0x84</small><h2>4.4.6   忙状态、窗口切换与回环</h2>
+<h3 id="reg-USR">USR   /   0x7C   /   R   /   忙状态与中断应答</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">BUSY</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>读取会应答忙时写入中断。轮询状态请用 FLAGS。</p>
+<h3 id="reg-SBANK">SBANK   /   0x80   /   RW   /   分频窗口选择</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">DLAB</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单独设置 DLAB。写入受阻时产生忙中断。</p>
+<h3 id="reg-SLOOP">SLOOP   /   0x84   /   RW   /   内部回环</h3><p>复位值  0x00   /   访问条件  SHADOW</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">LOOP</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>单独设置回环位。</p>
+<a href="#top">目录</a></section>
+<section id="page35"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   标识与测试   /   字节偏移  0x88 - 0x90</small><h2>4.4.7   队列诊断与测试入口</h2>
+<h3 id="reg-FTEST">FTEST   /   0x88   /   RW   /   队列测试模式</h3><p>复位值  0x00   /   访问条件  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">KEY</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>关闭分频器并确保 FIFO 已使能且为空。写 0xC3 进入测试，写零退出并清空。</p>
+<h3 id="reg-RXIN">RXIN   /   0x8C   /   W   /   接收测试注入</h3><p>复位状态  不适用   /   访问条件  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>在 FIFO 测试期间注入一个无错误接收字节。</p>
+<h3 id="reg-TXOUT">TXOUT   /   0x90   /   R   /   发送测试读出</h3><p>复位值  0x00   /   访问条件  FIFO_TEST</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="8">DATA</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>在 FIFO 测试期间取出一个发送字节。空队列读回零。</p>
+<a href="#top">目录</a></section>
+<section id="page36"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   可选功能与寻址   /   字节偏移  0xA4 - 0xC0</small><h2>4.5.1   可选功能与寻址索引</h2>
+<div class="scroll"><table><thead><tr><th>偏移</th><th>寄存器</th><th>功能</th><th>属性</th><th>复位</th><th>条件</th></tr></thead><tbody>
+<tr><td>0xA4</td><td><a href="#reg-HTX">HTX</a></td><td>暂停发送</td><td>RW</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0xA8</td><td><a href="#reg-DMASA">DMASA</a></td><td>DMA 软件应答</td><td>W</td><td>0x00</td><td>始终可用</td></tr>
+<tr><td>0xAC</td><td><a href="#reg-XCAP">XCAP</a></td><td>协议能力</td><td>R</td><td>0x00</td><td>常量</td></tr>
+<tr><td>0xB0</td><td>XMODE</td><td>串行模式选择</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xB4</td><td>XSTAT</td><td>模式与事件状态</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xB8</td><td>XADDR</td><td>主地址</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xBC</td><td>TX9</td><td>带标记的发送字节</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xC0</td><td>RX9</td><td>接收地址标记</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page37"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   可选功能与寻址   /   字节偏移  0xA4 - 0xAC</small><h2>4.5.2   发送控制与协议能力</h2>
+<h3 id="reg-HTX">HTX   /   0xA4   /   RW   /   暂停发送</h3><p>复位值  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:48.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">HALT</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>在 FIFO 模式下暂停装载下一个发送字符。</p>
+<h3 id="reg-DMASA">DMASA   /   0xA8   /   W   /   DMA 软件应答</h3><p>复位状态  0x00   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:40ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="7" class="reserved">RSVD</td>
+<td colspan="1">ACK</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>写一同时应答双向 DMA 请求。</p>
+<h3 id="reg-XCAP">XCAP   /   0xAC   /   R   /   协议能力</h3><p>复位值  0x00   /   访问条件  常量</p>
+<div class="scroll"><table class="fields" style="min-width:56.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="4" class="reserved">RSVD</td>
+<td colspan="1">LIN</td>
+<td colspan="1">SIR</td>
+<td colspan="1">NINE</td>
+<td colspan="1">RS485</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:4]</dd><dd>保留位。</dd>
+<dt>LIN</dt><dd>[3]</dd><dd>支持 LIN 监听。</dd>
+<dt>SIR</dt><dd>[2]</dd><dd>支持红外脉冲。</dd>
+<dt>NINE</dt><dd>[1]</dd><dd>支持九位寻址。</dd>
+<dt>RS485</dt><dd>[0]</dd><dd>支持 RS-485 方向控制。</dd>
+</dl>
+<p>生成时启用的串行协议位图。</p>
+<a href="#top">目录</a></section>
+<section id="page38"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   协议与能力   /   字节偏移  0xC4 - 0xF8</small><h2>4.6.1   协议与能力索引</h2>
+<div class="scroll"><table><thead><tr><th>偏移</th><th>寄存器</th><th>功能</th><th>属性</th><th>复位</th><th>条件</th></tr></thead><tbody>
+<tr><td>0xC4</td><td>LINDL</td><td>测量分频低字节</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xC8</td><td>LINDH</td><td>测量分频高字节</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xCC</td><td>LINFR</td><td>测量分频小数部分</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xD0</td><td>RSLEAD</td><td>驱动提前间隔</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xD4</td><td>RSTAIL</td><td>驱动保持间隔</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xD8</td><td>LINCFG</td><td>帧长度与校验和</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xDC</td><td>LINSTAT</td><td>LIN 帧事件</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xE0</td><td>LINPID</td><td>受保护标识符</td><td>R</td><td>0x00</td><td>未启用</td></tr>
+<tr><td>0xF8</td><td><a href="#reg-PCAP">PCAP</a></td><td>接口能力</td><td>R</td><td>0x28</td><td>始终可用</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+<section id="page39"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器   /   协议与能力   /   字节偏移  0xF8</small><h2>4.6.2   接口能力与可选特性识别</h2>
+<h3 id="reg-PCAP">PCAP   /   0xF8   /   R   /   接口能力</h3><p>复位值  0x28   /   访问条件  始终可用</p>
+<div class="scroll"><table class="fields" style="min-width:64.0ch"><thead><tr>
+<th scope="row">位号</th>
+<th scope="col">7</th>
+<th scope="col">6</th>
+<th scope="col">5</th>
+<th scope="col">4</th>
+<th scope="col">3</th>
+<th scope="col">2</th>
+<th scope="col">1</th>
+<th scope="col">0</th>
+</tr></thead><tbody><tr><th scope="row">字段</th>
+<td colspan="2" class="reserved">RSVD</td>
+<td colspan="2">PROTECT</td>
+<td colspan="1">WAIT</td>
+<td colspan="1">FILTER</td>
+<td colspan="1">IR</td>
+<td colspan="1">DIR</td>
+</tr><tr class="reset"><th scope="row">复位</th><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<dl class="bits">
+<dt>RSVD</dt><dd>[7:6]</dd><dd>保留位。</dd>
+<dt>PROTECT</dt><dd>[5:4]</dd><dd>0 允许全部访问，1 要求特权数据访问，2 要求安全特权数据访问。</dd>
+<dt>WAIT</dt><dd>[3]</dd><dd>已启用资源等待。</dd>
+<dt>FILTER</dt><dd>[2]</dd><dd>支持九位地址过滤。</dd>
+<dt>IR</dt><dd>[1]</dd><dd>已实现红外接口。</dd>
+<dt>DIR</dt><dd>[0]</dd><dd>支持 RS-485 方向控制引脚。</dd>
+</dl>
+<p>生成时确定的保护、等待和接口能力。</p>
+<a href="#top">目录</a></section>
+<section id="page40"><img class="print-logo" src="../assets/ecos_logo_color.svg" alt="eCOS"><small>04   寄存器</small><h2>4.7   未启用的寄存器槽位</h2>
+<h3>固定读值</h3><p>本实例保留下列地址，未实现其功能字段。这些地址读回零，写入无效。其他缺失的控制寄存器可能拒绝写入。配置前先核对 XCAP 和 PCAP。</p>
+<div class="scroll"><table><thead><tr><th>寄存器   /   偏移   /   属性   /   功能</th><th>复位值</th></tr></thead><tbody>
+<tr><td>TXCOUNT_H   /   0x58   /   R   /   发送计数高位快照</td><td>0x00</td></tr>
+<tr><td>RXCOUNT_H   /   0x5C   /   R   /   接收计数高位快照</td><td>0x00</td></tr>
+<tr><td>TXMARK_H   /   0x60   /   R   /   发送门限高位</td><td>0x00</td></tr>
+<tr><td>XMODE   /   0xB0   /   R   /   串行模式选择</td><td>0x00</td></tr>
+<tr><td>XSTAT   /   0xB4   /   R   /   模式与事件状态</td><td>0x00</td></tr>
+<tr><td>XADDR   /   0xB8   /   R   /   主地址</td><td>0x00</td></tr>
+<tr><td>TX9   /   0xBC   /   R   /   带标记的发送字节</td><td>0x00</td></tr>
+<tr><td>RX9   /   0xC0   /   R   /   接收地址标记</td><td>0x00</td></tr>
+<tr><td>LINDL   /   0xC4   /   R   /   测量分频低字节</td><td>0x00</td></tr>
+<tr><td>LINDH   /   0xC8   /   R   /   测量分频高字节</td><td>0x00</td></tr>
+<tr><td>LINFR   /   0xCC   /   R   /   测量分频小数部分</td><td>0x00</td></tr>
+<tr><td>RSLEAD   /   0xD0   /   R   /   驱动提前间隔</td><td>0x00</td></tr>
+<tr><td>RSTAIL   /   0xD4   /   R   /   驱动保持间隔</td><td>0x00</td></tr>
+<tr><td>LINCFG   /   0xD8   /   R   /   帧长度与校验和</td><td>0x00</td></tr>
+<tr><td>LINSTAT   /   0xDC   /   R   /   LIN 帧事件</td><td>0x00</td></tr>
+<tr><td>LINPID   /   0xE0   /   R   /   受保护标识符</td><td>0x00</td></tr>
+</tbody></table></div>
+<a href="#top">目录</a></section>
+</article></main></html>
