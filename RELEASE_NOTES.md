@@ -4,17 +4,22 @@
 
 The standalone package contains the APB4 UART, generator, drivers, verification sources and bilingual manuals. The archive includes 26 generated kits. Each kit provides its own register map, simulation and synthesis lists, checksums, IP-XACT metadata and integration templates.
 
-## Reproduce the checks
+## Verify the release archive
 
-Run `make verify` followed by `make package` in a clean checkout. The archive manifest records the source commit, tool identities and kit hashes. For a downloaded archive, run the following before regeneration.
+Download `openip-uart-2.0.zip` and `SHA256SUMS.zip` from the Assets section of [GitHub Release v2.0](https://github.com/0611roxe/openip-uart/releases/tag/v2.0) into the same empty directory. GitHub’s automatic source archives omit the generated kits. Install the dependencies listed in the [README](README.md).
+
+Unpack the checksum file first. Verify the archive before extracting it, then use the inventory inside the archive to check each file.
 
 ```sh
+unzip -q SHA256SUMS.zip
 sha256sum --strict -c SHA256SUMS
 unzip -q openip-uart-2.0.zip
 cd openip-uart-2.0
 sha256sum --strict --quiet -c SHA256SUMS
 make -C out/basic check
 ```
+
+To build locally, run `make verify` followed by `make package` in a clean checkout. The manifest records the source commit, tool identities and kit hashes. The build writes `out/SHA256SUMS` directly.
 
 The validation toolchain used Python 3.12.2, ReportLab 4.4.4, GCC 11.4, Icarus Verilog 13.0, Verilator 5.033 g87d856339, Yosys 0.60 5bafeb77d and offline IP-XACT schema checks. Tool changes can affect generated files and hashes.
 

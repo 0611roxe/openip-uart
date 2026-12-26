@@ -4,17 +4,22 @@
 
 独立软核包含 APB4 UART、生成器、驱动、测试源文件和双语手册。归档提供 26 组已生成实例，各自带寄存器表、仿真和综合清单、校验和、IP-XACT 元数据和集成模板。
 
-## 复验
+## 校验发布包
 
-在干净的 Git 检出目录依次执行 `make verify` 和 `make package`。包内清单记录源码提交、工具标识和实例摘要。下载归档后先校验，再重新生成文件。
+从 [GitHub Release v2.0](https://github.com/0611roxe/openip-uart/releases/tag/v2.0) 的 Assets 区域下载 `openip-uart-2.0.zip` 和 `SHA256SUMS.zip`，放入同一个空目录。GitHub 自动生成的源码归档不含已生成的套件。请先安装 [README](README.zh-CN.md) 列出的依赖。
+
+先解压校验清单，验证发布包后再解压发布包。进入解压目录后，使用包内清单核对每个文件。
 
 ```sh
+unzip -q SHA256SUMS.zip
 sha256sum --strict -c SHA256SUMS
 unzip -q openip-uart-2.0.zip
 cd openip-uart-2.0
 sha256sum --strict --quiet -c SHA256SUMS
 make -C out/basic check
 ```
+
+在干净的 Git 检出目录依次执行 `make verify` 和 `make package`，即可本地构建发布包。清单记录源码提交、工具标识和套件摘要。本地构建直接生成 `out/SHA256SUMS`。
 
 本轮工具包括 Python 3.12.2、ReportLab 4.4.4、GCC 11.4、Icarus Verilog 13.0、Verilator 5.033 g87d856339、Yosys 0.60 5bafeb77d，并启用离线 IP-XACT 模式校验。更换工具可能改变生成结果及摘要。
 
